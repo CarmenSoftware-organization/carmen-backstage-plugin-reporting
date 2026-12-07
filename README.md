@@ -1,4 +1,4 @@
-# backstage-plugin-reporting
+# carmen-backstage-plugin-reporting
 
 Reporting plugin for [Carmen Blue Backstage](https://github.com/CarmenSoftware-organization/carmen-backstage).
 
@@ -8,7 +8,7 @@ registers `plugin.ts` in `src/plugins/registry.ts`.
 ## Install in the host
 
 ```bash
-git submodule add https://github.com/CarmenSoftware-organization/backstage-plugin-reporting.git src/plugins/reporting
+git submodule add https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-reporting.git src/plugins/reporting
 ```
 
 The mount path must be exactly `src/plugins/reporting`: the plugin imports core
