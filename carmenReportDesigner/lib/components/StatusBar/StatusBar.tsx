@@ -13,7 +13,7 @@ import { formatLength } from "../../../utils/units";
 import { activePageNameOf } from "../../../utils/reportPages";
 import { Icon } from "../icons";
 import { useViewActions } from "../viewActions";
-import "../StatusBar/StatusBar.css";
+import "./StatusBar.css";
 
 const UNITS: RulerUnit[] = ["cm", "mm", "px"];
 

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Eye } from 'lucide-react';
-import { Badge } from './ui/badge';
-import { EmptyState } from './EmptyState';
-import { useI18n } from '../hooks/useI18n';
-import { useMediaQuery } from '../hooks/useMediaQuery';
-import { cn } from '../lib/utils';
+import { Badge } from '../../../components/ui/badge';
+import { EmptyState } from '../../../components/EmptyState';
+import { useI18n } from '../../../hooks/useI18n';
+import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { cn } from '../../../lib/utils';
 import { parseDialogXml, type DialogParseResult } from '../utils/dialogXml';
 import { CANVAS_W, CellBlock, GRID_COLS } from './dialogPreview/CellView';
 import { warningText } from './dialogPreview/warningText';

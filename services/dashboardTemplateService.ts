@@ -1,8 +1,8 @@
-import api from './api';
+import api from '../../../services/api';
 import type {
   DashboardTemplate, DashboardTemplateInput, DashboardTemplateKind, DashboardDatasetInfo,
   DashboardDeployStatus, DashboardDeployMode, DashboardDeployResult,
-} from '../types';
+} from '../../../types';
 
 const BASE = '/api-system/dashboard-templates';
 // gateway ห่อ envelope { data } — ตาม src/services/CLAUDE.md

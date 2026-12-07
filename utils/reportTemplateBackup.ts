@@ -1,9 +1,9 @@
 import reportTemplateService, {
   type ReportTemplate,
   type ReportTemplateSnapshot,
-} from '../services/reportTemplateService';
-import { CURRENT_VERSION } from '../components/VersionBadge';
-import { mapWithConcurrency } from './concurrent';
+} from '../../../services/reportTemplateService';
+import { CURRENT_VERSION } from '../../../components/VersionBadge';
+import { mapWithConcurrency } from '../../../utils/concurrent';
 import { validateXml } from './xml';
 
 export const BACKUP_FORMAT = 'carmen.report-template-backup';

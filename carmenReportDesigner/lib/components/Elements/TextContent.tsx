@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type RefObject } from "rea
 import type { TextElement, RenderContext } from "../../../types";
 import { fontToCSS, bordersToCSS, evaluateExpression } from "../../../utils/elementFactory";
 import { useT } from "../../i18n";
-import { FIELD_REF, cleanFieldName } from "../Elements/elementHelpers";
+import { FIELD_REF, cleanFieldName } from "./elementHelpers";
 
 export interface TextContentProps {
   element: TextElement;

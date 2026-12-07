@@ -1,8 +1,8 @@
 import React from 'react';
-import { Badge } from '../../components/ui/badge';
-import { useI18n } from '../../hooks/useI18n';
-import type { TKey } from '../../i18n/types';
-import type { CalculationMethod } from '../../services/reportTemplateService';
+import { Badge } from '../../../../components/ui/badge';
+import { useI18n } from '../../../../hooks/useI18n';
+import type { TKey } from '../../../../i18n/types';
+import type { CalculationMethod } from '../../../../services/reportTemplateService';
 
 /** ลำดับมาตรฐาน — ใช้เรียงทุกที่ เพื่อให้ JSON.stringify ของ formData เทียบกันได้ */
 export const CALCULATION_METHODS: readonly CalculationMethod[] = ['fifo', 'average', 'average_per_location'];

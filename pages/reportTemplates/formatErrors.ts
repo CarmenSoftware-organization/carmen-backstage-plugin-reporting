@@ -1,5 +1,5 @@
-import type { TFunction } from '../../i18n/types';
-import { getErrorCode, getErrorDetail } from '../../utils/errorParser';
+import type { TFunction } from '../../../../i18n/types';
+import { getErrorCode, getErrorDetail } from '../../../../utils/errorParser';
 
 // รหัส error ของ backend ที่ชี้ปัญหา template_format โดยตรง — ข้อความ prod แบบทั่วไปของ
 // getErrorDetail ซ่อนสาเหตุนี้ไว้ ทั้งที่แก้ได้เอง

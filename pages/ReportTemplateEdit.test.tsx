@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 
 // Mock the shell so no AuthContext/Sidebar is needed.
-vi.mock('../components/Layout', () => ({
+vi.mock('../../../components/Layout', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -26,12 +26,12 @@ const auth = vi.hoisted(() => ({
   isSuperAdmin: false,
   hasPermission: (() => true) as (perm: string, ctx?: { clusterId?: string }) => boolean,
 }));
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../../../context/AuthContext', () => ({
   useAuth: () => auth,
 }));
 
 // Stub at the picker boundary (as NewsEdit.test does): chips for the value + a button that adds BU1.
-vi.mock('../components/BusinessUnitMultiSelect', () => ({
+vi.mock('../../../components/BusinessUnitMultiSelect', () => ({
   BusinessUnitMultiSelect: ({ value, onChange, disabled }: { value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) => (
     <div>
       {value.map((c) => <span key={c}>{c}</span>)}
@@ -41,7 +41,7 @@ vi.mock('../components/BusinessUnitMultiSelect', () => ({
 }));
 
 // Sample-data BU picker: stub at the boundary — a button per action, labelled by the page's <Label htmlFor>.
-vi.mock('../components/BusinessUnitCodePicker', () => ({
+vi.mock('../../../components/BusinessUnitCodePicker', () => ({
   BusinessUnitCodePicker: ({ id, value, onChange }: { id?: string; value: string; onChange: (code: string, option: null) => void }) => (
     <div>
       <span id={id}>{value}</span>
@@ -51,7 +51,7 @@ vi.mock('../components/BusinessUnitCodePicker', () => ({
   ),
 }));
 
-vi.mock('../services/reportTemplateService', () => ({
+vi.mock('../../../services/reportTemplateService', () => ({
   default: {
     // Report Group combobox loads existing list-template groups
     getAll: vi.fn().mockResolvedValue({ data: [], paginate: { total: 0, page: 1, perpage: 100 } }),
@@ -65,7 +65,7 @@ vi.mock('../services/reportTemplateService', () => ({
 }));
 
 import ReportTemplateEdit from './ReportTemplateEdit';
-import reportTemplateService from '../services/reportTemplateService';
+import reportTemplateService from '../../../services/reportTemplateService';
 
 const asMock = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 

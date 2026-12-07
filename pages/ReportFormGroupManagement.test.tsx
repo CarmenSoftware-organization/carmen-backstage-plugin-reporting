@@ -12,7 +12,7 @@ beforeAll(() => {
   if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
 });
 
-vi.mock('../components/Layout', () => ({
+vi.mock('../../../components/Layout', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -38,15 +38,15 @@ const auth = vi.hoisted(() => ({
   isSuperAdmin: false,
   hasPermission: (() => true) as (perm: string) => boolean,
 }));
-vi.mock('../context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('../../../context/AuthContext', () => ({ useAuth: () => auth }));
 
-vi.mock('../services/reportTemplateService', () => ({
+vi.mock('../../../services/reportTemplateService', () => ({
   default: { getAll: vi.fn(), update: vi.fn(), setGroupDefault: vi.fn() },
 }));
 
 import ReportFormGroupManagement from './ReportFormGroupManagement';
-import reportTemplateService from '../services/reportTemplateService';
-import type { ReportTemplate } from '../services/reportTemplateService';
+import reportTemplateService from '../../../services/reportTemplateService';
+import type { ReportTemplate } from '../../../services/reportTemplateService';
 
 const asMock = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 

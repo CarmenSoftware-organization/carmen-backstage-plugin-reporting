@@ -1,4 +1,4 @@
-import type { ReportTemplate } from '../services/reportTemplateService';
+import type { ReportTemplate } from '../../../services/reportTemplateService';
 import { BACKUP_FIELDS, toBackupTemplate, type BackupTemplate } from './reportTemplateBackup';
 import { templateFormat } from './designerReport';
 

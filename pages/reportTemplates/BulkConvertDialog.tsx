@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Loader2, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Button } from '../../components/ui/button';
-import { Badge } from '../../components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
+import { Button } from '../../../../components/ui/button';
+import { Badge } from '../../../../components/ui/badge';
 import {
   bulkConvertToV2,
   issueCsvRows,
@@ -14,10 +14,10 @@ import {
   type BulkConvertResult,
   type BulkConvertSource,
 } from '../../utils/reportTemplateBulkConvert';
-import { downloadCSV, generateCSV } from '../../utils/csvExport';
+import { downloadCSV, generateCSV } from '../../../../utils/csvExport';
 import { reportTemplateErrorDetail } from './formatErrors';
-import { useI18n } from '../../hooks/useI18n';
-import { cn } from '../../lib/utils';
+import { useI18n } from '../../../../hooks/useI18n';
+import { cn } from '../../../../lib/utils';
 
 interface Props {
   open: boolean;

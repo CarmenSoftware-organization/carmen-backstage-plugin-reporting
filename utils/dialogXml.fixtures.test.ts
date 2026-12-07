@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parseDialogXml, type DialogField, type DialogParseResult } from './dialogXml';
 
 // jsdom ทำให้ import.meta.url เป็น http:// — ใช้ dirname ของไฟล์แทน
-const DIR = join(import.meta.dirname, '../../docs/dialog-xml/fixtures/');
+const DIR = join(import.meta.dirname, '../fixtures/dialog-xml/');
 
 const nameOf = (f: DialogField) => f.element.getAttribute('Name') ?? '';
 

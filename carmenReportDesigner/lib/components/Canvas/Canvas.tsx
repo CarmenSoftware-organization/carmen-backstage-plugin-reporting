@@ -4,7 +4,7 @@
  * Edit mode shows the template as a paper page with margins, grid, rulers,
  * coloured band labels, selectable/draggable elements, marquee + creation
  * previews and snap guides. Preview mode shows the paginated output produced
- * by the report engine (src/carmenReportDesigner/engine; async when API/database/host sources
+ * by the report engine (src/plugins/reporting/carmenReportDesigner/engine; async when API/database/host sources
  * are involved).
  */
 import { toast } from "sonner";
@@ -25,7 +25,7 @@ import { MarginOverlays } from "./MarginOverlays";
 import { PreviewPage } from "./PreviewPage";
 import { ContextMenu } from "../ContextMenu/ContextMenu";
 import type { ContextMenuState } from "../ContextMenu/types";
-import "../Canvas/Canvas.css";
+import "./Canvas.css";
 
 /** Sum of the heights of all bands that sit above `bandId`. */
 function offsetAboveBand(bands: { id: string; height: number }[], bandId: string | null | undefined): number {

@@ -16,7 +16,7 @@ import {
 } from './dialogXmlEdit';
 
 // jsdom ทำให้ import.meta.url เป็น http:// — ใช้ dirname ของไฟล์แทน
-const FX = join(import.meta.dirname, '../../docs/dialog-xml/fixtures/');
+const FX = join(import.meta.dirname, '../fixtures/dialog-xml/');
 const read = (name: string) => readFileSync(`${FX}${name}.xml`, 'utf8');
 const cellsOf = (xml: string) => parseDialogXml(xml).cells;
 const keysOf = (xml: string) => cellsOf(xml).map((c) => c.key);

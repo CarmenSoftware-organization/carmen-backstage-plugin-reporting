@@ -8,7 +8,7 @@
 import { memo, useMemo, type MouseEvent } from "react";
 import type { Band, ReportElement, RenderContext } from "../../../types";
 import { ElementRenderer } from "../Elements/ElementRenderer";
-import "../Canvas/Canvas.css";
+import "./Canvas.css";
 
 export interface BandRendererProps {
   band: Band;

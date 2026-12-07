@@ -1,20 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import type { ReportTemplate } from '../../services/reportTemplateService';
-import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
-import { Badge } from '../../components/ui/badge';
-import { Button } from '../../components/ui/button';
+import type { ReportTemplate } from '../../../../services/reportTemplateService';
+import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/card';
+import { Badge } from '../../../../components/ui/badge';
+import { Button } from '../../../../components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu';
-import { EmptyState } from '../../components/EmptyState';
-import { AuditMeta } from '../../components/AuditMeta';
-import { latestActor } from '../../utils/audit';
+} from '../../../../components/ui/dropdown-menu';
+import { EmptyState } from '../../../../components/EmptyState';
+import { AuditMeta } from '../../../../components/AuditMeta';
+import { latestActor } from '../../../../utils/audit';
 import { Plus, Pencil, MoreHorizontal, FileText, AlertTriangle } from 'lucide-react';
-import { useI18n } from '../../hooks/useI18n';
+import { useI18n } from '../../../../hooks/useI18n';
 
 export interface GroupCardProps {
   code: string;

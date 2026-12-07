@@ -10,7 +10,7 @@ import { useT } from "../../i18n";
 import { Icon, type IconName } from "../icons";
 import { ELEMENT_TOOLS } from "../tools";
 import type { BandType } from "../../../types";
-import "../LayerPanel/LayerPanel.css";
+import "./LayerPanel.css";
 
 /** Element type -> icon, taken from the shared tool list. */
 const ICON_BY_TYPE = new Map<string, IconName>(ELEMENT_TOOLS.map((tool) => [tool.type, tool.icon]));

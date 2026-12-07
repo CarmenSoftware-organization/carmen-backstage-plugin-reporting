@@ -26,7 +26,7 @@ const makeLocalStorage = () => {
   };
 };
 
-vi.mock('../components/Layout', () => ({
+vi.mock('../../../components/Layout', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
@@ -42,19 +42,19 @@ const auth = vi.hoisted(() => ({
   isSuperAdmin: false,
   hasPermission: (() => true) as (perm: string, ctx?: { clusterId?: string }) => boolean,
 }));
-vi.mock('../context/AuthContext', () => ({
+vi.mock('../../../context/AuthContext', () => ({
   useAuth: () => auth,
 }));
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
-vi.mock('../services/reportTemplateService', () => ({
+vi.mock('../../../services/reportTemplateService', () => ({
   default: { getAll: vi.fn(), getById: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn(), listDbObjects: vi.fn() },
 }));
 
 import ReportTemplateManagement from './ReportTemplateManagement';
-import reportTemplateService from '../services/reportTemplateService';
+import reportTemplateService from '../../../services/reportTemplateService';
 
 const asMock = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 

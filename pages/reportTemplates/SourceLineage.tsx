@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { useI18n } from '../../hooks/useI18n';
-import type { TKey } from '../../i18n/types';
+import { useI18n } from '../../../../hooks/useI18n';
+import type { TKey } from '../../../../i18n/types';
 
 const SOURCE_TYPE_KEYS: Record<'view' | 'function' | 'procedure', TKey> = {
   view: 'pages.reportTemplates.sourceTypeView',

@@ -4,12 +4,12 @@ import { CarmenReportDesigner, type HostDataSource, type Report } from '../../ca
 import type { ReportParams } from '../../carmenReportDesigner/engine/params';
 import { parseReportContent, serializeReportXml } from '../../carmenReportDesigner/engine/xml';
 import { Check, X } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { ConfirmDialog } from '../../components/ui/confirm-dialog';
-import { useI18n } from '../../hooks/useI18n';
-import type { Lang } from '../../i18n/types';
+import { Button } from '../../../../components/ui/button';
+import { ConfirmDialog } from '../../../../components/ui/confirm-dialog';
+import { useI18n } from '../../../../hooks/useI18n';
+import type { Lang } from '../../../../i18n/types';
 
-// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/carmenReportDesigner รวม exceljs, html2canvas) ใหญ่
+// โหลดผ่าน React.lazy จากหน้า Edit เท่านั้น: designer (src/plugins/reporting/carmenReportDesigner รวม exceljs, html2canvas) ใหญ่
 // ไม่ควรเข้า bundle ของหน้าอื่น ฟอนต์ Sarabun เสิร์ฟจาก public/report-designer/fonts/
 // Loaded lazily from ReportTemplateEdit only; the designer is large.
 

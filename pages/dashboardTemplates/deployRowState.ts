@@ -1,5 +1,5 @@
-import type { DashboardDeployStatus, DashboardDeployStatusValue } from '../../types';
-import type { TKey } from '../../i18n/types';
+import type { DashboardDeployStatus, DashboardDeployStatusValue } from '../../../../types';
+import type { TKey } from '../../../../i18n/types';
 
 export interface DeployRowState {
   status?: DashboardDeployStatus;

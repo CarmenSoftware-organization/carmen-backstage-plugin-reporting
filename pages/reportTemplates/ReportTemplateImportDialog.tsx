@@ -1,19 +1,19 @@
 import React, { useRef, useState } from 'react';
 import { FileUp, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Button } from '../../components/ui/button';
-import { Badge } from '../../components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
-import reportTemplateService, { type ReportTemplate } from '../../services/reportTemplateService';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
+import { Button } from '../../../../components/ui/button';
+import { Badge } from '../../../../components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
+import reportTemplateService, { type ReportTemplate } from '../../../../services/reportTemplateService';
 import { parseBackup, MAX_BACKUP_BYTES, type BackupTemplate, type BackupProblem } from '../../utils/reportTemplateBackup';
 import { pickLocalized, secondaryLocalized, withPlainEn } from '../../utils/localized';
-import { getErrorDetail } from '../../utils/errorParser';
+import { getErrorDetail } from '../../../../utils/errorParser';
 import { templatePayload } from '../../utils/reportTemplatePayload';
 import { reportTemplateErrorDetail } from './formatErrors';
-import { useI18n } from '../../hooks/useI18n';
-import { useAuth } from '../../context/AuthContext';
-import type { TKey } from '../../i18n/types';
+import { useI18n } from '../../../../hooks/useI18n';
+import { useAuth } from '../../../../context/AuthContext';
+import type { TKey } from '../../../../i18n/types';
 import { templateFormat, type TemplateFormat } from '../../utils/designerReport';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './templateFormat';
 

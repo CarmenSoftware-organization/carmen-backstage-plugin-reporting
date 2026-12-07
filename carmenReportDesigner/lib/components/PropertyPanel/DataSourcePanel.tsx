@@ -16,7 +16,7 @@ import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
 import { DataPreviewDialog, type PreviewRows } from "./DataPreviewDialog";
 import { loadSourceRows } from "../../../core/reportCore";
-import "../PropertyPanel/PropertyPanel.css";
+import "./PropertyPanel.css";
 
 type SourceKind = "json" | "api" | "database";
 

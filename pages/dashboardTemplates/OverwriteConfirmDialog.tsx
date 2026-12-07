@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { useI18n } from '../../hooks/useI18n';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
+import { useI18n } from '../../../../hooks/useI18n';
+import { Button } from '../../../../components/ui/button';
+import { Input } from '../../../../components/ui/input';
+import { Label } from '../../../../components/ui/label';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from '../../components/ui/dialog';
+} from '../../../../components/ui/dialog';
 
 const CONFIRM_CODE = 'OVERWRITE';
 // เหมือน NewsManagement — ตัวโค้ดต้องเป็น <span> จึงแยกประโยคด้วย marker

@@ -13,7 +13,7 @@ import type { ReportElement, RenderContext } from "../../../types";
 import { useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import { Icon } from "../icons";
-import { getBinding } from "../Elements/elementHelpers";
+import { getBinding } from "./elementHelpers";
 import { TextContent } from "./TextContent";
 import { RectangleContent } from "./RectangleContent";
 import { LineContent } from "./LineContent";
@@ -24,7 +24,7 @@ import { ChartContent } from "./ChartContent";
 import { TableContent } from "./TableContent";
 import { SubreportContent } from "./SubreportContent";
 import { CrossTabContent } from "./CrossTabContent";
-import "../Elements/ElementRenderer.css";
+import "./ElementRenderer.css";
 
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 

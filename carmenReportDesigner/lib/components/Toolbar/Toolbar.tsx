@@ -8,7 +8,7 @@ import { useT } from "../../i18n";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { Icon } from "../icons";
 import { ELEMENT_TOOLS, type ToolType } from "../tools";
-import "../Toolbar/Toolbar.css";
+import "./Toolbar.css";
 
 export function Toolbar() {
   const api = useDesignerStoreApi();

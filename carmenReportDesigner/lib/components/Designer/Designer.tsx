@@ -20,7 +20,7 @@ import { useProblems } from "../ValidatePanel/useProblems";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { RootRefContext, ownsKeyEvent } from "../../root";
 import { useT } from "../../i18n";
-import "../Designer/Designer.css";
+import "./Designer.css";
 
 type DockTab = "property" | "data" | "layer" | "check";
 

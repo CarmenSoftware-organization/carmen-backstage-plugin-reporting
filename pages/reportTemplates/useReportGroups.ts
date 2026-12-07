@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import reportTemplateService from '../../services/reportTemplateService';
-import { devLog } from '../../utils/errorParser';
+import reportTemplateService from '../../../../services/reportTemplateService';
+import { devLog } from '../../../../utils/errorParser';
 
 export interface ReportGroupOption {
   name: string;

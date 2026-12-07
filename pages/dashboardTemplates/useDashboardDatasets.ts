@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import dashboardTemplateService from '../../services/dashboardTemplateService';
-import { getErrorDetail } from '../../utils/errorParser';
-import { useI18n } from '../../hooks/useI18n';
-import type { DashboardDatasetInfo } from '../../types';
+import { getErrorDetail } from '../../../../utils/errorParser';
+import { useI18n } from '../../../../hooks/useI18n';
+import type { DashboardDatasetInfo } from '../../../../types';
 
 export function useDashboardDatasets() {
   const { t } = useI18n();

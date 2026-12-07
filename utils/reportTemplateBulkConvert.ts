@@ -1,8 +1,8 @@
-import reportTemplateService, { type ReportTemplate } from '../services/reportTemplateService';
+import reportTemplateService, { type ReportTemplate } from '../../../services/reportTemplateService';
 import { convertFrxToXml, FrxConvertError, type ConversionIssue } from '../carmenReportDesigner/convert/frx';
 import { convertedDuplicatePayload } from './reportTemplatePayload';
-import { mapWithConcurrency } from './concurrent';
-import { getErrorCode } from './errorParser';
+import { mapWithConcurrency } from '../../../utils/concurrent';
+import { getErrorCode } from '../../../utils/errorParser';
 
 /**
  * แปลงเทมเพลต FastReport ทุกตัวเป็นสำเนา Carmen Report Designer ชื่อ "<name> v2" (Inactive)

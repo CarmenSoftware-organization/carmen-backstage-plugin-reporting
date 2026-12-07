@@ -10,8 +10,8 @@ import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import type { BandType } from "../../../types";
 import type { DesignerState } from "../../../store/designerState";
-import type { ContextMenuState } from "../ContextMenu/types";
-import "../ContextMenu/ContextMenu.css";
+import type { ContextMenuState } from "./types";
+import "./ContextMenu.css";
 
 export interface ContextMenuProps {
   menu: ContextMenuState;

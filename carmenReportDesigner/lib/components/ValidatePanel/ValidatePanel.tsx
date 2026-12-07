@@ -9,16 +9,16 @@ import { toast } from "sonner";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import { useHost } from "../../host";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../../../components/ui/dialog";
-import { ConfirmDialog } from "../../../../components/ui/confirm-dialog";
-import { Button } from "../../../../components/ui/button";
-import { Input } from "../../../../components/ui/input";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../../../../../components/ui/dialog";
+import { ConfirmDialog } from "../../../../../../components/ui/confirm-dialog";
+import { Button } from "../../../../../../components/ui/button";
+import { Input } from "../../../../../../components/ui/input";
 import { attachReviewNotes } from "../../../utils/attachReviewNotes";
 import { FrxConvertError } from "../../../convert/frx/xmlReader";
 import { listPages } from "../../../utils/reportPages";
 import type { Problem } from "../../../utils/validateReport";
 import type { Report, ReviewNote } from "../../../types";
-import "../ValidatePanel/ValidatePanel.css";
+import "./ValidatePanel.css";
 
 /** Which design page holds the element (a band lists its id). */
 function pageOfElement(report: Report, id: string): string | undefined {

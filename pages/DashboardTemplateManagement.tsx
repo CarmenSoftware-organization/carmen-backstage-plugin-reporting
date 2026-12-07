@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Layout from '../components/Layout';
-import { PageHeader } from '../components/PageHeader';
-import { TabStrip, type TabStripItem } from '../components/TabStrip';
-import { useI18n } from '../hooks/useI18n';
-import { useAuth } from '../context/AuthContext';
-import { BACKSTAGE_SCOPED_RECORD } from '../utils/permissions';
-import type { TKey } from '../i18n/types';
+import Layout from '../../../components/Layout';
+import { PageHeader } from '../../../components/PageHeader';
+import { TabStrip, type TabStripItem } from '../../../components/TabStrip';
+import { useI18n } from '../../../hooks/useI18n';
+import { useAuth } from '../../../context/AuthContext';
+import { BACKSTAGE_SCOPED_RECORD } from '../../../utils/permissions';
+import type { TKey } from '../../../i18n/types';
 import TemplateListPanel from './dashboardTemplates/TemplateListPanel';
 import DeployPanel from './dashboardTemplates/DeployPanel';
 

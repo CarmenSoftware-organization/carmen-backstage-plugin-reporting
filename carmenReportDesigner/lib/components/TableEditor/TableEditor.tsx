@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import type { TableElement, ReportElement, TableCell, TableRow, TableColumn } from "../../../types";
 import { useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
-import "../TableEditor/TableEditor.css";
+import "./TableEditor.css";
 
 export interface TableEditorProps {
   element: TableElement;

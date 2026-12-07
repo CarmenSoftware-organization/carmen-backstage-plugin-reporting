@@ -1,8 +1,8 @@
 import React from 'react';
-import { cn } from '../../lib/utils';
-import { Button } from '../../components/ui/button';
-import { useI18n } from '../../hooks/useI18n';
-import { formatRevision, nextRevision, type RevisionParts } from '../../utils/reportRevision';
+import { cn } from '../../../../lib/utils';
+import { Button } from '../../../../components/ui/button';
+import { useI18n } from '../../../../hooks/useI18n';
+import { formatRevision, nextRevision, type RevisionParts } from '../../../../utils/reportRevision';
 
 type Choice = 'minor' | 'major';
 

@@ -13,7 +13,7 @@ import { LengthInput } from "./LengthInput";
 import type { ReportElement, BandType } from "../../../types";
 import { useT, useLocale } from "../../i18n";
 import { Icon } from "../icons";
-import { applyPropGridFilter } from "../PropertyPanel/propGridFilter";
+import { applyPropGridFilter } from "./propGridFilter";
 import { activePageNameOf } from "../../../utils/reportPages";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
@@ -25,7 +25,7 @@ import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
 import { BandConditions } from "./BandConditions";
-import "../PropertyPanel/PropertyPanel.css";
+import "./PropertyPanel.css";
 
 /** Band kinds offered in the "add band" dropdown, in display order. */
 const BAND_TYPES: BandType[] = [

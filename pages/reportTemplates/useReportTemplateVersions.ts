@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import reportTemplateService, {
   type ReportTemplateVersion,
   type ReportTemplateVersionSummary,
-} from '../../services/reportTemplateService';
-import { getErrorDetail, isNotFoundError } from '../../utils/errorParser';
+} from '../../../../services/reportTemplateService';
+import { getErrorDetail, isNotFoundError } from '../../../../utils/errorParser';
 
 /**
  * รายการเวอร์ชันของ template หนึ่งตัว + โหลด snapshot ทีละเวอร์ชันพร้อม cache

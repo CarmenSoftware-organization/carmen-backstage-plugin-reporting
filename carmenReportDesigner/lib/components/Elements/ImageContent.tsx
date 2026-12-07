@@ -3,7 +3,7 @@ import type { ImageElement } from "../../../types";
 import { evaluateExpression } from "../../../utils/elementFactory";
 import { useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
-import { formatImageSrc } from "../Elements/elementHelpers";
+import { formatImageSrc } from "./elementHelpers";
 
 export interface ImageContentProps {
   element: ImageElement;
