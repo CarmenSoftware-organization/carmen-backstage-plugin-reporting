@@ -1,59 +1,76 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import Layout from '../../../components/Layout';
-import { PageHeader } from '../../../components/PageHeader';
-import { ActivityTrailSheet } from '../../../components/activityTrail/ActivityTrailSheet';
-import { AUDIT_RECORDING_STARTED_ON_PHASE_2 } from '../../../components/activityTrail/constants';
-import { BACKSTAGE_SCOPED_RECORD } from '../../../utils/permissions';
-import reportTemplateService, { type ReportTemplate, type CalculationMethod, type DesignerSourcesResult } from '../../../services/reportTemplateService';
+import {
+  Layout,
+  PageHeader,
+  ActivityTrailSheet,
+  AUDIT_RECORDING_STARTED_ON_PHASE_2,
+  useGlobalShortcuts,
+  Button,
+  Input,
+  Label,
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  DevDebugSheet,
+  TabStrip,
+  type TabStripItem,
+  Skeleton,
+  EmptyState,
+  FetchErrorState,
+  Can,
+  BusinessUnitCodePicker,
+  ReadOnlyField,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useMediaQuery, useUnsavedChanges, useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import {
+  reportTemplateService,
+  type ReportTemplate,
+  type CalculationMethod,
+  type DesignerSourcesResult,
+} from '@carmen/backstage-plugin-sdk/api';
+import {
+  BACKSTAGE_SCOPED_RECORD,
+  validateField,
+  getErrorDetail,
+  getErrorCode,
+  devLog,
+  isNotFoundError,
+  getDocVersion,
+  isVersionConflict,
+  notifyVersionConflict,
+  formatRevision,
+  revisionOf,
+  normalizeAudit,
+  HIT_SLOP_44,
+} from '@carmen/backstage-plugin-sdk/utils';
+import type { TKey } from '@carmen/backstage-plugin-sdk/i18n';
 import { CALCULATION_METHODS, CALCULATION_METHOD_KEYS, CalculationMethodBadges, sortCalculationMethods } from './reportTemplates/calculationMethods';
 import { toBackupTemplate, buildBackup, backupFileName, downloadJSON } from '../utils/reportTemplateBackup';
 import { ReportTemplateVersionsSheet } from './reportTemplates/ReportTemplateVersionsSheet';
 import { DuplicateTemplateDialog } from './reportTemplates/DuplicateTemplateDialog';
 import { SourceLineage } from './reportTemplates/SourceLineage';
-import { useGlobalShortcuts } from '../../../components/KeyboardShortcuts';
-import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
-import { Label } from '../../../components/ui/label';
-import { Badge } from '../../../components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/card';
-import { DevDebugSheet } from '../../../components/ui/dev-debug-sheet';
-import { TabStrip, type TabStripItem } from '../../../components/TabStrip';
-import { Skeleton } from '../../../components/ui/skeleton';
 import { XmlEditor } from '../components/XmlEditor';
 import { DialogPreview } from '../components/DialogPreview';
-import { useMediaQuery } from '../../../hooks/useMediaQuery';
-import { EmptyState } from '../../../components/EmptyState';
-import { FetchErrorState } from '../../../components/FetchErrorState';
 import { Save, Pencil, X, Loader2, SearchX, Download, AlertTriangle, LayoutTemplate, Copy } from 'lucide-react';
 import { toast } from 'sonner';
-import Can from '../../../components/Can';
-import { validateField } from '../../../utils/validation';
 import { reportTemplateErrorDetail } from './reportTemplates/formatErrors';
-import { getErrorDetail, getErrorCode, devLog, isNotFoundError } from '../../../utils/errorParser';
-import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../../../utils/docVersion';
-import { formatRevision, revisionOf } from '../../../utils/reportRevision';
 import { RevisionBumpToggle } from './reportTemplates/RevisionBumpToggle';
 import { BuScopeField } from './reportTemplates/BuScopeField';
-import { BusinessUnitCodePicker } from '../../../components/BusinessUnitCodePicker';
 import { ReportGroupCombobox } from './reportTemplates/ReportGroupCombobox';
 import { useReportGroups } from './reportTemplates/useReportGroups';
 import { templateAvailableForBu } from '../utils/templateAvailableForBu';
 import { buScopePayload, deriveBuScope, normalizeCodes, type BuScope } from './reportTemplates/buScope';
-import { normalizeAudit } from '../../../utils/audit';
-import { useUnsavedChanges } from '../../../hooks/useUnsavedChanges';
 import { countLines, type XmlValidation } from '../utils/xml';
 import { bindPreviewSources, dialogParamNames, previewParams, templateFormat, type TemplateFormat } from '../utils/designerReport';
 import { parseReportContent, ReportXmlError } from '../carmenReportDesigner/engine/xml';
 import type { Report as DesignerReport } from '../carmenReportDesigner/types';
 import { TEMPLATE_FORMAT_LABEL_KEYS } from './reportTemplates/templateFormat';
 import { lintExportXml } from '../utils/exportXml';
-import { ReadOnlyField } from '../../../components/ReadOnlyField';
-import { HIT_SLOP_44 } from '../../../lib/hitSlop';
 import { FORM_REPORT_GROUPS } from '../constants/reportGroups';
-import { useI18n } from '../../../hooks/useI18n';
 import { pickLocalized } from '../utils/localized';
-import type { TKey } from '../../../i18n/types';
 
 /** ป้ายฟิลด์บังคับ เก็บเป็นคีย์ไม่ใช่ข้อความ — const ระดับโมดูลเรียก hook ไม่ได้ */
 const REQUIRED_FIELD_LABEL_KEYS: Record<string, TKey> = {

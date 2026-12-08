@@ -1,5 +1,5 @@
-import type { TFunction } from '../../../../i18n/types';
-import { getErrorCode, getErrorDetail } from '../../../../utils/errorParser';
+import { getErrorCode, getErrorDetail } from '@carmen/backstage-plugin-sdk/utils';
+import type { TFunction } from '@carmen/backstage-plugin-sdk/i18n';
 
 // รหัส error ของ backend ที่ชี้ปัญหา template_format โดยตรง — ข้อความ prod แบบทั่วไปของ
 // getErrorDetail ซ่อนสาเหตุนี้ไว้ ทั้งที่แก้ได้เอง

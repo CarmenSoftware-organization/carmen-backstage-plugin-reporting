@@ -2,16 +2,33 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import dashboardTemplateService from '../../services/dashboardTemplateService';
-import { getErrorDetail } from '../../../../utils/errorParser';
-import { isVersionConflict, notifyVersionConflict } from '../../../../utils/docVersion';
-import { useI18n } from '../../../../hooks/useI18n';
-import { BusinessUnitMultiSelect } from '../../../../components/BusinessUnitMultiSelect';
-import { Button } from '../../../../components/ui/button';
-import { Input } from '../../../../components/ui/input';
-import { Label } from '../../../../components/ui/label';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
-import type { DashboardDatasetInfo, DashboardTemplate, DashboardTemplateKind } from '../../../../types';
+import {
+  BusinessUnitMultiSelect,
+  Button,
+  Input,
+  Label,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import {
+  getErrorDetail,
+  isVersionConflict,
+  notifyVersionConflict,
+} from '@carmen/backstage-plugin-sdk/utils';
+import type {
+  DashboardDatasetInfo,
+  DashboardTemplate,
+  DashboardTemplateKind,
+} from '@carmen/backstage-plugin-sdk/types';
 import { toWireModule } from './modules';
 import DatasetParamFields from './DatasetParamFields';
 

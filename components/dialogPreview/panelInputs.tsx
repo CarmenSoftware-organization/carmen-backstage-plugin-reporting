@@ -1,9 +1,7 @@
 import React from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
-import { Button } from '../../../../components/ui/button';
-import { Input } from '../../../../components/ui/input';
-import { Label } from '../../../../components/ui/label';
-import { useI18n } from '../../../../hooks/useI18n';
+import { Button, Input, Label } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
 
 // Esc ในช่องของแผง = คืนค่าเดิม — หยุดไม่ให้ไปถึง window ที่ KeyboardShortcuts ผูก Esc ไว้กับ Cancel ของหน้า
 const stopEsc = (e: React.KeyboardEvent) => {

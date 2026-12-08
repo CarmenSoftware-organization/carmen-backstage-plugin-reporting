@@ -1,4 +1,4 @@
-import type { TKey } from '../../../../i18n/types';
+import type { TKey } from '@carmen/backstage-plugin-sdk/i18n';
 import type { TemplateFormat } from '../../utils/designerReport';
 
 export const TEMPLATE_FORMAT_LABEL_KEYS: Record<TemplateFormat, TKey> = {

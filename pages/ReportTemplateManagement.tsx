@@ -1,38 +1,55 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useGlobalShortcuts } from '../../../components/KeyboardShortcuts';
+import {
+  useGlobalShortcuts,
+  Layout,
+  PageHeader,
+  Button,
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  DataTable,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetTrigger,
+  SearchInput,
+  ConfirmDialog,
+  ListEmptyState,
+  TableSkeleton,
+  DevDebugSheet,
+  Can,
+  ActivityTrailSheet,
+  useRowActivityTrail,
+  AUDIT_RECORDING_STARTED_ON_PHASE_2,
+  auditColumns,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { reportTemplateService, type ReportTemplate } from '@carmen/backstage-plugin-sdk/api';
+import {
+  getErrorDetail,
+  devLog,
+  generateCSV,
+  downloadCSV,
+  BACKSTAGE_SCOPED_RECORD,
+  hugColumns,
+  normalizeAudit,
+  auditCsvFields,
+  readStoredPerpage,
+} from '@carmen/backstage-plugin-sdk/utils';
+import type { TKey } from '@carmen/backstage-plugin-sdk/i18n';
+import type { PaginateParams } from '@carmen/backstage-plugin-sdk/types';
 import { useNavigate, Link } from 'react-router-dom';
-import Layout from '../../../components/Layout';
-import { PageHeader } from '../../../components/PageHeader';
-import reportTemplateService, { type ReportTemplate } from '../../../services/reportTemplateService';
-import { getErrorDetail, devLog } from '../../../utils/errorParser';
-import { Button } from '../../../components/ui/button';
-import { Badge } from '../../../components/ui/badge';
-import { Card, CardContent, CardHeader } from '../../../components/ui/card';
-import { DataTable } from '../../../components/ui/data-table';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../../components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../../../components/ui/sheet';
 import { Plus, Pencil, Trash2, MoreHorizontal, Filter, X, FileText, Download, History, Loader2, Upload, Copy, Wand2 } from "lucide-react";
 import { toast } from 'sonner';
-import { SearchInput } from '../../../components/SearchInput';
-import { ConfirmDialog } from '../../../components/ui/confirm-dialog';
-import { ListEmptyState } from '../../../components/ListEmptyState';
-import { generateCSV, downloadCSV } from '../../../utils/csvExport';
-import { TableSkeleton } from '../../../components/TableSkeleton';
-import { DevDebugSheet } from '../../../components/ui/dev-debug-sheet';
-import Can from '../../../components/Can';
-import { ActivityTrailSheet } from '../../../components/activityTrail/ActivityTrailSheet';
-import { useRowActivityTrail } from '../../../components/activityTrail/useRowActivityTrail';
-import { AUDIT_RECORDING_STARTED_ON_PHASE_2 } from '../../../components/activityTrail/constants';
-import { BACKSTAGE_SCOPED_RECORD } from '../../../utils/permissions';
-import { auditColumns } from '../../../components/auditColumns';
-import { hugColumns } from '../../../utils/hugColumns';
-import { useI18n } from '../../../hooks/useI18n';
 import { pickLocalized, secondaryLocalized, withPlainEn } from '../utils/localized';
-import { normalizeAudit, auditCsvFields } from '../../../utils/audit';
-import type { PaginateParams } from '../../../types';
 import type { ColumnDef } from '@tanstack/react-table';
-import type { TKey } from '../../../i18n/types';
-import { readStoredPerpage } from '../../../utils/pageRange';
 import ReportTemplateImportDialog from './reportTemplates/ReportTemplateImportDialog';
 import { BulkConvertDialog } from './reportTemplates/BulkConvertDialog';
 import type { BulkConvertSource } from '../utils/reportTemplateBulkConvert';

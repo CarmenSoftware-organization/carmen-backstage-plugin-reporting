@@ -1,10 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Eye } from 'lucide-react';
-import { Badge } from '../../../components/ui/badge';
-import { EmptyState } from '../../../components/EmptyState';
-import { useI18n } from '../../../hooks/useI18n';
-import { useMediaQuery } from '../../../hooks/useMediaQuery';
-import { cn } from '../../../lib/utils';
+import { Badge, EmptyState } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n, useMediaQuery } from '@carmen/backstage-plugin-sdk/hooks';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
 import { parseDialogXml, type DialogParseResult } from '../utils/dialogXml';
 import { CANVAS_W, CellBlock, GRID_COLS } from './dialogPreview/CellView';
 import { warningText } from './dialogPreview/warningText';

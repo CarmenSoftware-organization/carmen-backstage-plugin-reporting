@@ -1,8 +1,13 @@
-import api from '../../../services/api';
+import { api } from '@carmen/backstage-plugin-sdk/api';
 import type {
-  DashboardTemplate, DashboardTemplateInput, DashboardTemplateKind, DashboardDatasetInfo,
-  DashboardDeployStatus, DashboardDeployMode, DashboardDeployResult,
-} from '../../../types';
+  DashboardTemplate,
+  DashboardTemplateInput,
+  DashboardTemplateKind,
+  DashboardDatasetInfo,
+  DashboardDeployStatus,
+  DashboardDeployMode,
+  DashboardDeployResult,
+} from '@carmen/backstage-plugin-sdk/types';
 
 const BASE = '/api-system/dashboard-templates';
 // gateway ห่อ envelope { data } — ตาม src/services/CLAUDE.md

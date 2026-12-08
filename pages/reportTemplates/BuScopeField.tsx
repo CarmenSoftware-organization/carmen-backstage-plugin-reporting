@@ -1,6 +1,6 @@
 import React from 'react';
-import { BusinessUnitMultiSelect } from '../../../../components/BusinessUnitMultiSelect';
-import { useI18n } from '../../../../hooks/useI18n';
+import { BusinessUnitMultiSelect } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
 import type { BuScope, BuScopeMode } from './buScope';
 
 interface BuScopeFieldProps {

@@ -1,20 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import type { ReportTemplate } from '../../../../services/reportTemplateService';
-import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/card';
-import { Badge } from '../../../../components/ui/badge';
-import { Button } from '../../../../components/ui/button';
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Badge,
+  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '../../../../components/ui/dropdown-menu';
-import { EmptyState } from '../../../../components/EmptyState';
-import { AuditMeta } from '../../../../components/AuditMeta';
-import { latestActor } from '../../../../utils/audit';
+  EmptyState,
+  AuditMeta,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import type { ReportTemplate } from '@carmen/backstage-plugin-sdk/api';
+import { latestActor } from '@carmen/backstage-plugin-sdk/utils';
 import { Plus, Pencil, MoreHorizontal, FileText, AlertTriangle } from 'lucide-react';
-import { useI18n } from '../../../../hooks/useI18n';
 
 export interface GroupCardProps {
   code: string;

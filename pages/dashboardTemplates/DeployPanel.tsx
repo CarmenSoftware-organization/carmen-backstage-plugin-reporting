@@ -3,18 +3,27 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { AlertTriangle, Loader2, RefreshCw, Rocket, Square } from 'lucide-react';
 import dashboardTemplateService from '../../services/dashboardTemplateService';
-import { fetchAllBusinessUnits } from '../../../../utils/fetchAllBusinessUnits';
-import { mapWithConcurrency } from '../../../../utils/concurrent';
-import { getErrorDetail } from '../../../../utils/errorParser';
-import { useI18n } from '../../../../hooks/useI18n';
-import { useAuth } from '../../../../context/AuthContext';
-import { BACKSTAGE_SCOPED_RECORD } from '../../../../utils/permissions';
-import Can from '../../../../components/Can';
-import { Button } from '../../../../components/ui/button';
-import { Badge } from '../../../../components/ui/badge';
-import { Card, CardContent } from '../../../../components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/table';
-import type { BusinessUnit, DashboardDeployMode } from '../../../../types';
+import {
+  Can,
+  Button,
+  Badge,
+  Card,
+  CardContent,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n, useAuth } from '@carmen/backstage-plugin-sdk/hooks';
+import {
+  fetchAllBusinessUnits,
+  mapWithConcurrency,
+  getErrorDetail,
+  BACKSTAGE_SCOPED_RECORD,
+} from '@carmen/backstage-plugin-sdk/utils';
+import type { BusinessUnit, DashboardDeployMode } from '@carmen/backstage-plugin-sdk/types';
 import { DEPLOY_BADGE, STATUS_LABEL_KEY, deployRowStatusOf, type DeployRowState } from './deployRowState';
 import OverwriteConfirmDialog from './OverwriteConfirmDialog';
 

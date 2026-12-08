@@ -18,7 +18,7 @@ import type { Locale } from "../../../i18n/locale";
 import { useHost } from "../../host";
 import { Icon, type IconName } from "../icons";
 import { ELEMENT_TOOLS } from "../tools";
-import { ConfirmDialog } from "../../../../../../components/ui/confirm-dialog";
+import { ConfirmDialog } from '@carmen/backstage-plugin-sdk/ui';
 import { useViewActions } from "../viewActions";
 import { useFileActions } from "./useFileActions";
 import { PageNavigator } from "../Canvas/PageNavigator";

@@ -2,19 +2,25 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ArrowDown, ArrowUp, Languages, LayoutDashboard, Pencil, Plus, Trash2 } from 'lucide-react';
 import dashboardTemplateService from '../../services/dashboardTemplateService';
-import { getErrorDetail } from '../../../../utils/errorParser';
-import { useI18n } from '../../../../hooks/useI18n';
-import { BACKSTAGE_SCOPED_RECORD } from '../../../../utils/permissions';
-import Can from '../../../../components/Can';
-import { ListEmptyState } from '../../../../components/ListEmptyState';
-import { TableSkeleton } from '../../../../components/TableSkeleton';
-import { Button } from '../../../../components/ui/button';
-import { Badge } from '../../../../components/ui/badge';
-import { Card, CardContent } from '../../../../components/ui/card';
-import { ConfirmDialog } from '../../../../components/ui/confirm-dialog';
-import { Label } from '../../../../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
-import type { DashboardTemplate, DashboardTemplateKind } from '../../../../types';
+import {
+  Can,
+  ListEmptyState,
+  TableSkeleton,
+  Button,
+  Badge,
+  Card,
+  CardContent,
+  ConfirmDialog,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { getErrorDetail, BACKSTAGE_SCOPED_RECORD } from '@carmen/backstage-plugin-sdk/utils';
+import type { DashboardTemplate, DashboardTemplateKind } from '@carmen/backstage-plugin-sdk/types';
 import { DASHBOARD_MODULES, MAIN_MODULE, MODULE_LABEL_KEY } from './modules';
 import { moveItem } from './reorderItems';
 import { widgetIcon } from './widgetTypes';

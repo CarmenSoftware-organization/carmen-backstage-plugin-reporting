@@ -1,7 +1,13 @@
-import { Input } from '../../../../components/ui/input';
-import { Label } from '../../../../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../../components/ui/select';
-import type { DashboardDatasetParam } from '../../../../types';
+import {
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@carmen/backstage-plugin-sdk/ui';
+import type { DashboardDatasetParam } from '@carmen/backstage-plugin-sdk/types';
 
 interface DatasetParamFieldsProps {
   params: DashboardDatasetParam[];

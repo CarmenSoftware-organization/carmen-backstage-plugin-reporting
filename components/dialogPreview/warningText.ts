@@ -1,4 +1,4 @@
-import type { TFunction } from '../../../../i18n/types';
+import type { TFunction } from '@carmen/backstage-plugin-sdk/i18n';
 import type { DialogWarning } from '../../utils/dialogXml';
 
 export function warningText(w: DialogWarning, t: TFunction): string {

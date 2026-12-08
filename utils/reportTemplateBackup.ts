@@ -1,9 +1,10 @@
-import reportTemplateService, {
+import { CURRENT_VERSION } from '@carmen/backstage-plugin-sdk/ui';
+import {
+  reportTemplateService,
   type ReportTemplate,
   type ReportTemplateSnapshot,
-} from '../../../services/reportTemplateService';
-import { CURRENT_VERSION } from '../../../components/VersionBadge';
-import { mapWithConcurrency } from '../../../utils/concurrent';
+} from '@carmen/backstage-plugin-sdk/api';
+import { mapWithConcurrency } from '@carmen/backstage-plugin-sdk/utils';
 import { validateXml } from './xml';
 
 export const BACKUP_FORMAT = 'carmen.report-template-backup';

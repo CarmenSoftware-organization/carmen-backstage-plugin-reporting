@@ -4,8 +4,8 @@ import { EditorView, lineNumbers } from '@codemirror/view';
 import { syntaxHighlighting } from '@codemirror/language';
 import { xml } from '@codemirror/lang-xml';
 import { MergeView, unifiedMergeView } from '@codemirror/merge';
-import { carmenEditorTheme, carmenHighlightStyle } from '../../../lib/codemirrorTheme';
-import { useMediaQuery } from '../../../hooks/useMediaQuery';
+import { useMediaQuery } from '@carmen/backstage-plugin-sdk/hooks';
+import { carmenEditorTheme, carmenHighlightStyle } from '@carmen/backstage-plugin-sdk/utils';
 
 interface XmlDiffViewProps {
   /** เนื้อหาของเวอร์ชันที่เลือก (ฝั่งซ้าย/ต้นฉบับ) */

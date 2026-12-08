@@ -19,9 +19,9 @@ import {
 } from '@codemirror/autocomplete';
 import { Check, Copy, Download, Upload, Wand2, Trash2, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '../../../components/ui/button';
-import { Badge } from '../../../components/ui/badge';
-import { ConfirmDialog } from '../../../components/ui/confirm-dialog';
+import { Button, Badge, ConfirmDialog } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { carmenEditorTheme, carmenHighlightStyle } from '@carmen/backstage-plugin-sdk/utils';
 import {
   formatXml,
   validateXml,
@@ -31,8 +31,6 @@ import {
   downloadText,
   type XmlValidation,
 } from '../utils/xml';
-import { carmenEditorTheme, carmenHighlightStyle } from '../../../lib/codemirrorTheme';
-import { useI18n } from '../../../hooks/useI18n';
 
 export interface XmlEditorProps {
   value: string;

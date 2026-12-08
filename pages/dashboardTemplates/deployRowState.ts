@@ -1,5 +1,8 @@
-import type { DashboardDeployStatus, DashboardDeployStatusValue } from '../../../../types';
-import type { TKey } from '../../../../i18n/types';
+import type { TKey } from '@carmen/backstage-plugin-sdk/i18n';
+import type {
+  DashboardDeployStatus,
+  DashboardDeployStatusValue,
+} from '@carmen/backstage-plugin-sdk/types';
 
 export interface DeployRowState {
   status?: DashboardDeployStatus;

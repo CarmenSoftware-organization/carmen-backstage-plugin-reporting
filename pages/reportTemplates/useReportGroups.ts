@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import reportTemplateService from '../../../../services/reportTemplateService';
-import { devLog } from '../../../../utils/errorParser';
+import { reportTemplateService } from '@carmen/backstage-plugin-sdk/api';
+import { devLog } from '@carmen/backstage-plugin-sdk/utils';
 
 export interface ReportGroupOption {
   name: string;

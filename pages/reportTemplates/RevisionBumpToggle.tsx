@@ -1,8 +1,12 @@
 import React from 'react';
-import { cn } from '../../../../lib/utils';
-import { Button } from '../../../../components/ui/button';
-import { useI18n } from '../../../../hooks/useI18n';
-import { formatRevision, nextRevision, type RevisionParts } from '../../../../utils/reportRevision';
+import { Button } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import {
+  cn,
+  formatRevision,
+  nextRevision,
+  type RevisionParts,
+} from '@carmen/backstage-plugin-sdk/utils';
 
 type Choice = 'minor' | 'major';
 

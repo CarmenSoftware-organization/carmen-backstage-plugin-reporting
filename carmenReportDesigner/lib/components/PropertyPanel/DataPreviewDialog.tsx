@@ -14,7 +14,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "../../../../../../components/ui/dialog";
+} from '@carmen/backstage-plugin-sdk/ui';
 import { useT } from "../../i18n";
 
 /** Rows drawn in the table; the rest are counted in the description only. */

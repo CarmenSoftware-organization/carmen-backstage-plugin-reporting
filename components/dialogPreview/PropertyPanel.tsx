@@ -1,10 +1,9 @@
 import React from 'react';
 import { Minus, Plus, Trash2, X } from 'lucide-react';
-import { Button } from '../../../../components/ui/button';
-import { Label } from '../../../../components/ui/label';
-import { cn } from '../../../../lib/utils';
-import { useI18n } from '../../../../hooks/useI18n';
-import type { TFunction, TKey } from '../../../../i18n/types';
+import { Button, Label } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
+import type { TFunction, TKey } from '@carmen/backstage-plugin-sdk/i18n';
 import type { DialogCell, DialogField, DialogParseResult } from '../../utils/dialogXml';
 import { setColSpan, setControlAttrs, setGroupLabel, setLabelText, type Side } from '../../utils/dialogXmlEdit';
 import { DATA_SOURCES } from '../../utils/dialogDataSources';

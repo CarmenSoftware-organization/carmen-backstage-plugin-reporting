@@ -45,8 +45,7 @@ vi.mock('../../../services/reportTemplateService', () => ({
 }));
 
 import ReportFormGroupManagement from './ReportFormGroupManagement';
-import reportTemplateService from '../../../services/reportTemplateService';
-import type { ReportTemplate } from '../../../services/reportTemplateService';
+import { reportTemplateService, type ReportTemplate } from '@carmen/backstage-plugin-sdk/api';
 
 const asMock = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 

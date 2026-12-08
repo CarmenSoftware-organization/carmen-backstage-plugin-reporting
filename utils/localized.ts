@@ -1,5 +1,5 @@
-import type { Lang } from '../../../i18n/types';
-import type { LocalizedText } from '../../../types';
+import type { Lang } from '@carmen/backstage-plugin-sdk/i18n';
+import type { LocalizedText } from '@carmen/backstage-plugin-sdk/types';
 
 /**
  * เลือกข้อความตามภาษาที่ใช้อยู่ — ไม่มีภาษานั้นตกไปภาษาอื่น แล้วค่อย fallback (คอลัมน์เดิม)

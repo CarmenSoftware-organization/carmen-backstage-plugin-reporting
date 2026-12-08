@@ -1,22 +1,29 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Layout from '../../../components/Layout';
-import { PageHeader } from '../../../components/PageHeader';
-import reportTemplateService, { type ReportTemplate } from '../../../services/reportTemplateService';
+import {
+  Layout,
+  PageHeader,
+  useGlobalShortcuts,
+  Button,
+  Input,
+  Card,
+  CardContent,
+  Skeleton,
+  FetchErrorState,
+  ConfirmDialog,
+  DevDebugSheet,
+  Can,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useAuth, useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { reportTemplateService, type ReportTemplate } from '@carmen/backstage-plugin-sdk/api';
+import {
+  getErrorDetail,
+  devLog,
+  getDocVersion,
+  isVersionConflict,
+  notifyVersionConflict,
+} from '@carmen/backstage-plugin-sdk/utils';
 import { FORM_REPORT_GROUPS } from '../constants/reportGroups';
-import { getErrorDetail, devLog } from '../../../utils/errorParser';
-import { getDocVersion, isVersionConflict, notifyVersionConflict } from '../../../utils/docVersion';
-import { useGlobalShortcuts } from '../../../components/KeyboardShortcuts';
-import { useAuth } from '../../../context/AuthContext';
-import { useI18n } from '../../../hooks/useI18n';
-import { Button } from '../../../components/ui/button';
-import { Input } from '../../../components/ui/input';
-import { Card, CardContent } from '../../../components/ui/card';
-import { Skeleton } from '../../../components/ui/skeleton';
-import { FetchErrorState } from '../../../components/FetchErrorState';
-import { ConfirmDialog } from '../../../components/ui/confirm-dialog';
-import { DevDebugSheet } from '../../../components/ui/dev-debug-sheet';
-import Can from '../../../components/Can';
 import { GroupCard } from './reportFormGroups/GroupCard';
 import { Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
