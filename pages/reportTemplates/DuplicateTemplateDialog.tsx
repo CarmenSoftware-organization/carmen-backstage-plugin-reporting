@@ -2,18 +2,25 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../../../components/ui/dialog';
-import { Button } from '../../../../components/ui/button';
-import { Input } from '../../../../components/ui/input';
-import { Badge } from '../../../../components/ui/badge';
-import { Label } from '../../../../components/ui/label';
-import reportTemplateService, { type ReportTemplate } from '../../../../services/reportTemplateService';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Button,
+  Input,
+  Badge,
+  Label,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { reportTemplateService, type ReportTemplate } from '@carmen/backstage-plugin-sdk/api';
+import { getErrorCode } from '@carmen/backstage-plugin-sdk/utils';
 import { convertedDuplicatePayload, duplicatePayload } from '../../utils/reportTemplatePayload';
 import { templateFormat } from '../../utils/designerReport';
 import { convertFrxToXml, FrxConvertError, type ConversionIssue } from '../../carmenReportDesigner/convert/frx';
-import { getErrorCode } from '../../../../utils/errorParser';
 import { reportTemplateErrorDetail } from './formatErrors';
-import { useI18n } from '../../../../hooks/useI18n';
 
 interface Props {
   /** เปิดเมื่อไม่เป็น null — id ของ template ต้นฉบับ */

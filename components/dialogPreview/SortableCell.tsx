@@ -3,8 +3,8 @@ import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
-import { cn } from '../../../../lib/utils';
-import { useI18n } from '../../../../hooks/useI18n';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
 
 interface SortableShellProps {
   id: string;

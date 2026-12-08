@@ -20,8 +20,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../../../../../../components/ui/dialog";
-import { Button } from "../../../../../../components/ui/button";
+  Button,
+} from '@carmen/backstage-plugin-sdk/ui';
 import { useDesignerStore } from "../../store";
 import { useHost } from "../../host";
 import { useT } from "../../i18n";

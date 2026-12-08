@@ -1,9 +1,8 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
-import { cn } from '../../../../lib/utils';
-import { useI18n } from '../../../../hooks/useI18n';
-import { useTypeahead } from '../../../../components/typeahead/useTypeahead';
-import { TypeaheadStatus } from '../../../../components/typeahead/TypeaheadStatus';
+import { useTypeahead, TypeaheadStatus } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
 import type { ReportGroupOption } from './useReportGroups';
 
 interface ReportGroupComboboxProps {

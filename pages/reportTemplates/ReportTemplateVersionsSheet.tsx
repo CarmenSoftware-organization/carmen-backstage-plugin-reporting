@@ -1,31 +1,43 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, Download, GitCompare, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '../../../../components/ui/sheet';
-import { Button } from '../../../../components/ui/button';
-import { Badge } from '../../../../components/ui/badge';
-import { Skeleton } from '../../../../components/ui/skeleton';
-import { ConfirmDialog } from '../../../../components/ui/confirm-dialog';
-import { Tooltip } from '../../../../components/ui/tooltip';
-import { EmptyState } from '../../../../components/EmptyState';
-import { AuditMeta } from '../../../../components/AuditMeta';
-import { TabStrip } from '../../../../components/TabStrip';
-import { XmlDiffView } from '../../components/XmlDiffView';
-import Can from '../../../../components/Can';
-import reportTemplateService, {
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  Button,
+  Badge,
+  Skeleton,
+  ConfirmDialog,
+  Tooltip,
+  EmptyState,
+  AuditMeta,
+  TabStrip,
+  Can,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import {
+  reportTemplateService,
   type ReportTemplate,
   type ReportTemplateVersionSummary,
   type ReportTemplateSnapshot,
-} from '../../../../services/reportTemplateService';
-import { normalizeAudit } from '../../../../utils/audit';
-import { isVersionConflict, notifyVersionConflict } from '../../../../utils/docVersion';
+} from '@carmen/backstage-plugin-sdk/api';
+import {
+  normalizeAudit,
+  isVersionConflict,
+  notifyVersionConflict,
+  cn,
+  formatRevision,
+  nextRevision,
+  revisionOf,
+} from '@carmen/backstage-plugin-sdk/utils';
+import { XmlDiffView } from '../../components/XmlDiffView';
 import { reportTemplateErrorDetail } from './formatErrors';
 import { countLines } from '../../utils/xml';
 import { buildBackup, backupFileName, downloadJSON, toBackupTemplate } from '../../utils/reportTemplateBackup';
-import { useI18n } from '../../../../hooks/useI18n';
-import { cn } from '../../../../lib/utils';
 import { useReportTemplateVersions } from './useReportTemplateVersions';
-import { formatRevision, nextRevision, revisionOf } from '../../../../utils/reportRevision';
 
 interface Props {
   templateId: string;

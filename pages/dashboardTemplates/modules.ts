@@ -1,4 +1,4 @@
-import type { TKey } from '../../../../i18n/types';
+import type { TKey } from '@carmen/backstage-plugin-sdk/i18n';
 
 export const DASHBOARD_MODULES = [
   'procurement', 'inventory', 'product', 'config', 'vendor-management', 'operation-plan', 'store-operation',

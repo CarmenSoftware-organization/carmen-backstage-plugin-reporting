@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import reportTemplateService, {
+import {
+  reportTemplateService,
   type ReportTemplateVersion,
   type ReportTemplateVersionSummary,
-} from '../../../../services/reportTemplateService';
-import { getErrorDetail, isNotFoundError } from '../../../../utils/errorParser';
+} from '@carmen/backstage-plugin-sdk/api';
+import { getErrorDetail, isNotFoundError } from '@carmen/backstage-plugin-sdk/utils';
 
 /**
  * รายการเวอร์ชันของ template หนึ่งตัว + โหลด snapshot ทีละเวอร์ชันพร้อม cache

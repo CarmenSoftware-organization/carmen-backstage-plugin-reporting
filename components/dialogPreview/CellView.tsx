@@ -1,8 +1,7 @@
 import React from 'react';
-import { Label } from '../../../../components/ui/label';
-import { Input } from '../../../../components/ui/input';
-import { cn } from '../../../../lib/utils';
-import type { TFunction } from '../../../../i18n/types';
+import { Label, Input } from '@carmen/backstage-plugin-sdk/ui';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
+import type { TFunction } from '@carmen/backstage-plugin-sdk/i18n';
 import { MAX_COLS, type DialogCell, type DialogField } from '../../utils/dialogXml';
 
 // string เต็มเท่านั้น — Tailwind JIT ไม่เห็น class ที่ประกอบตอนรัน

@@ -21,8 +21,9 @@ Upload the zip on **/backstage/plugins** as a super admin, turn it on, and reloa
 git submodule add https://github.com/CarmenSoftware-organization/carmen-backstage-plugin-reporting.git src/plugins/reporting
 ```
 
-The mount path must be exactly `src/plugins/reporting`: the plugin imports core
-(`components/`, `hooks/`, `utils/`, `services/`, `shared/`, `i18n`) by relative path from there.
+The plugin imports the host only through `@carmen/backstage-plugin-sdk` (`/ui`, `/hooks`, `/api`,
+`/utils`, `/types`, …), which the host maps to its `src/sdk/` — see the host's `docs/plugin-sdk.md`.
+Keep the mount path `src/plugins/reporting` (the host's `.gitmodules` and `bundled.ts` use it).
 
 Then register it in the host's `src/plugins/bundled.ts` (and its `i18n` in `bundledCatalogs.ts`, if it has one).
 

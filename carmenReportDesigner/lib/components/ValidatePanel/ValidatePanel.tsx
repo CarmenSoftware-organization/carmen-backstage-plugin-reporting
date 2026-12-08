@@ -9,10 +9,16 @@ import { toast } from "sonner";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { useT } from "../../i18n";
 import { useHost } from "../../host";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../../../../../components/ui/dialog";
-import { ConfirmDialog } from "../../../../../../components/ui/confirm-dialog";
-import { Button } from "../../../../../../components/ui/button";
-import { Input } from "../../../../../../components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  ConfirmDialog,
+  Button,
+  Input,
+} from '@carmen/backstage-plugin-sdk/ui';
 import { attachReviewNotes } from "../../../utils/attachReviewNotes";
 import { FrxConvertError } from "../../../convert/frx/xmlReader";
 import { listPages } from "../../../utils/reportPages";

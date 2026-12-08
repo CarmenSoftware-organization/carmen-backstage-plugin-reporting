@@ -1,7 +1,7 @@
 import React from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
-import { Button } from '../../../../components/ui/button';
-import { useI18n } from '../../../../hooks/useI18n';
+import { Button } from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
 
 interface CellToolbarProps {
   label: string;

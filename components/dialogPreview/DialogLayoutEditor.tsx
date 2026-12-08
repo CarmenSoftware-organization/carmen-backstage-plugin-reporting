@@ -14,9 +14,16 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { Button } from '../../../../components/ui/button';
-import { cn } from '../../../../lib/utils';
-import { useI18n } from '../../../../hooks/useI18n';
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@carmen/backstage-plugin-sdk/ui';
+import { useI18n } from '@carmen/backstage-plugin-sdk/hooks';
+import { cn } from '@carmen/backstage-plugin-sdk/utils';
 import { MAX_COLS, parseDialogXml, type DialogCell, type DialogParseResult } from '../../utils/dialogXml';
 import {
   containerMap,
@@ -32,7 +39,6 @@ import {
   ungroup,
   type NewFieldKind,
 } from '../../utils/dialogXmlEdit';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '../../../../components/ui/dropdown-menu';
 import { CANVAS_PX, CANVAS_W, COL_SPAN, CellBlock, FieldBlock, GRID_COLS } from './CellView';
 import { CellToolbar } from './CellToolbar';
 import { PropertyPanel } from './PropertyPanel';
