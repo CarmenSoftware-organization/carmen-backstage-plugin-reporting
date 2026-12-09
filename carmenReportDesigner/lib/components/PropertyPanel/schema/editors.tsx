@@ -3,7 +3,7 @@
  * from `def.editor`; it owns the "optional ⇔ default" rule so schemas only
  * declare `default` + `optional`.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useT } from "../../../i18n";
 import { useDesignerStore } from "../../../store";
 import type { BandType, Borders } from "../../../../types";
@@ -42,6 +42,43 @@ function UnitSuffix({ unit }: { unit?: Unit }) {
   return <span className="prop-unit-suffix">{text}</span>;
 }
 
+/**
+ * Number field with draft text: shows what is typed while focused, commits every
+ * valid parse unclamped, and clamps on blur / Enter. Empty on blur: an optional
+ * def writes `undefined`, a required one restores the previous value.
+ */
+function NumberInput({
+  value, min, max, step, optional, clamp, onCommit,
+}: {
+  value: unknown; min?: number; max?: number; step?: number; optional: boolean;
+  clamp: (n: number) => number; onCommit: (n: number | undefined) => void;
+}) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const shown = typed ?? (value === undefined || value === null ? "" : String(value));
+  const finish = () => {
+    const text = typed ?? "";
+    setTyped(null);
+    const n = parseFloat(text);
+    if (text.trim() === "" || !Number.isFinite(n)) {
+      if (text.trim() === "" && optional && value !== undefined) onCommit(undefined);
+      return;
+    }
+    const c = clamp(n);
+    if (c !== n || c !== value) onCommit(c);
+  };
+  return (
+    <input type="number" className="prop-input-sm" value={shown} min={min} max={max} step={step}
+      onFocus={() => setTyped(value === undefined || value === null ? "" : String(value))}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        const n = parseFloat(e.target.value);
+        if (Number.isFinite(n)) onCommit(n);
+      }}
+      onBlur={finish}
+      onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+  );
+}
+
 function Editor<T>({
   def, value, onWrite, ctx,
 }: { def: PropDef<T>; value: unknown; onWrite: EditorWrite; ctx: EditorCtx }) {
@@ -77,13 +114,10 @@ function Editor<T>({
     case "number":
       return (
         <>
-          <input type="number" className="prop-input-sm" value={shown === undefined || shown === null ? "" : String(shown)}
-            min={def.min} max={def.max} step={def.step}
-            onChange={(e) => {
-              if (e.target.value === "") return def.optional ? write(undefined) : undefined;
-              const n = parseFloat(e.target.value);
-              if (Number.isFinite(n)) write(clamp(n));
-            }} />
+          <NumberInput
+            value={shown} min={def.min} max={def.max} step={def.step} optional={!!def.optional}
+            clamp={clamp} onCommit={(n) => write(n)}
+          />
           <UnitSuffix unit={def.unit} />
         </>
       );
