@@ -9,7 +9,7 @@ import type { BackstagePlugin } from '@carmen/backstage-plugin-sdk';
 const plugin: BackstagePlugin = {
   id: 'reporting',
   name: 'Reporting',
-  version: '1.0.1',
+  version: '1.1.0',
   routes: [
     {
       path: '/report-form-groups',
