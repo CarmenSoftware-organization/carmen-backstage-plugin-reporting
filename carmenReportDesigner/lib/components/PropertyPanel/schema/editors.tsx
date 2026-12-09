@@ -1,0 +1,174 @@
+/**
+ * Editors for schema-driven property rows. `renderEditor` picks the control
+ * from `def.editor`; it owns the "optional ⇔ default" rule so schemas only
+ * declare `default` + `optional`.
+ */
+import type { ReactNode } from "react";
+import { useT } from "../../../i18n";
+import { useDesignerStore } from "../../../store";
+import type { BandType } from "../../../../types";
+import { FONT_FAMILIES, canonicalFamily } from "../../../../engine/fontFamilies";
+import { LengthInput } from "../LengthInput";
+import { PropSwitch } from "../PropSwitch";
+import { Segmented } from "../Segmented";
+import type { PropDef, Unit } from "./types";
+
+/** Every member of the `BandType` union (the compiler rejects a missing one). */
+const BAND_TYPES: Record<BandType, true> = {
+  reportHeader: true, reportFooter: true, pageHeader: true, pageFooter: true,
+  groupHeader: true, groupFooter: true, data: true, detail: true, title: true,
+};
+const ALL_BAND_TYPES = Object.keys(BAND_TYPES) as BandType[];
+
+const PADDING_SIDES = ["top", "right", "bottom", "left"] as const;
+
+export interface EditorCtx {
+  /** Field names of every data source in the report. */
+  fields: string[];
+}
+
+/**
+ * `onWrite(value)` writes to `def.key`; `onWrite(value, path)` writes to another
+ * path (used by `padding`, which writes `padding.top` etc. as separate writes).
+ */
+export type EditorWrite = (value: unknown, path?: string) => void;
+
+function UnitSuffix({ unit }: { unit?: Unit }) {
+  const ruler = useDesignerStore((s) => s.rulerUnit);
+  if (!unit) return null;
+  const text = unit === "ruler" ? ruler : unit === "deg" ? "°" : unit === "pct" ? "%" : unit;
+  return <span className="prop-unit-suffix">{text}</span>;
+}
+
+function Editor<T>({
+  def, value, onWrite, ctx,
+}: { def: PropDef<T>; value: unknown; onWrite: EditorWrite; ctx: EditorCtx }) {
+  const t = useT();
+  const shown = def.optional && value === undefined ? def.default : value;
+  // optional: picking the default removes the key again.
+  const write: EditorWrite = (v, path) => onWrite(def.optional && v === def.default ? undefined : v, path);
+  const clamp = (n: number) =>
+    Math.min(def.max ?? Infinity, Math.max(def.min ?? -Infinity, n));
+  const labelOf = (l: string) => {
+    const v = (t.props as Record<string, unknown>)[l];
+    return typeof v === "string" ? v : l;
+  };
+
+  switch (def.editor) {
+    case "text":
+      return (
+        <>
+          <input type="text" className="prop-input" value={String(shown ?? "")}
+            onChange={(e) => write(e.target.value)} />
+          <UnitSuffix unit={def.unit} />
+        </>
+      );
+    case "textarea":
+      return (
+        <textarea className="prop-input" rows={3} value={String(shown ?? "")}
+          onChange={(e) => write(e.target.value)} />
+      );
+    case "number":
+      return (
+        <>
+          <input type="number" className="prop-input-sm" value={shown === undefined || shown === null ? "" : String(shown)}
+            min={def.min} max={def.max} step={def.step}
+            onChange={(e) => {
+              if (e.target.value === "") return write(undefined);
+              const n = parseFloat(e.target.value);
+              if (Number.isFinite(n)) write(clamp(n));
+            }} />
+          <UnitSuffix unit={def.unit} />
+        </>
+      );
+    case "length":
+      return (
+        <>
+          <LengthInput value={Number(shown ?? 0)} onChange={(px) => write(clamp(px))} />
+          <UnitSuffix unit={def.unit ?? "ruler"} />
+        </>
+      );
+    case "color": {
+      const c = typeof shown === "string" && /^#[0-9a-fA-F]{6}$/.test(shown) ? shown : "#000000";
+      return <input type="color" value={c} onChange={(e) => write(e.target.value)} />;
+    }
+    case "switch":
+      return <PropSwitch checked={!!shown} onChange={(v) => write(v)} />;
+    case "select":
+      return (
+        <select className="prop-input" value={String(shown ?? "")} onChange={(e) => write(e.target.value)}>
+          {(def.options ?? []).map((o) => (
+            <option key={o.value} value={o.value}>{labelOf(o.label)}</option>
+          ))}
+        </select>
+      );
+    case "segmented":
+      return (
+        <Segmented
+          options={(def.options ?? []).map((o) => ({ value: o.value, label: labelOf(o.label) }))}
+          value={shown === undefined ? undefined : String(shown)}
+          onPick={(v) => write(v)}
+        />
+      );
+    case "field": {
+      const listId = `prop-fields-${def.key}`;
+      return (
+        <>
+          <input type="text" className="prop-input" list={listId} value={String(shown ?? "")}
+            onChange={(e) => write(e.target.value)} />
+          <datalist id={listId}>
+            {ctx.fields.map((f) => <option key={f} value={f} />)}
+          </datalist>
+        </>
+      );
+    }
+    case "fontFamily":
+      return (
+        <select className="prop-input" value={canonicalFamily(typeof shown === "string" ? shown : undefined)}
+          onChange={(e) => write(e.target.value)}>
+          {FONT_FAMILIES.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
+        </select>
+      );
+    case "bandTypes": {
+      const sel = Array.isArray(shown) ? (shown as BandType[]) : [];
+      return (
+        <div className="prop-checklist">
+          {ALL_BAND_TYPES.map((b) => (
+            <label key={b}>
+              <input type="checkbox" checked={sel.indexOf(b) >= 0}
+                onChange={(e) => {
+                  const next = ALL_BAND_TYPES.filter((x) => (x === b ? e.target.checked : sel.indexOf(x) >= 0));
+                  write(next.length ? next : undefined);
+                }} />
+              {t.bands[b]}
+            </label>
+          ))}
+        </div>
+      );
+    }
+    case "padding": {
+      const pad = (shown && typeof shown === "object" ? shown : {}) as Record<string, unknown>;
+      const side = (s: (typeof PADDING_SIDES)[number]) => ({
+        top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
+      })[s];
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 4 }}>
+          {PADDING_SIDES.map((s) => (
+            <label key={s}>
+              <span className="prop-unit">{side(s)}</span>
+              <LengthInput value={Number(pad[s] ?? 0)} onChange={(px) => onWrite(clamp(px), `${def.key}.${s}`)} />
+            </label>
+          ))}
+        </div>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+export function renderEditor<T>(
+  def: PropDef<T>, value: unknown, onWrite: EditorWrite, ctx: EditorCtx,
+): ReactNode {
+  return <Editor def={def} value={value} onWrite={onWrite} ctx={ctx} />;
+}
