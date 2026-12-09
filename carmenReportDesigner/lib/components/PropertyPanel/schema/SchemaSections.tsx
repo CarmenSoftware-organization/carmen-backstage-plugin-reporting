@@ -59,7 +59,7 @@ export function SchemaSections<T extends object>({ elements, ids, defs, onWrite,
         const lead = sec === "basic" ? basicLead : undefined;
         if (rows.length === 0 && !lead) return null;
         return (
-          <PropSection key={sec} title={titles[sec]}>
+          <PropSection key={sec} id={"el:" + sec} title={titles[sec]}>
             {lead}
             {rows.map((d) => {
               const v = valueOf(elements, d.key);

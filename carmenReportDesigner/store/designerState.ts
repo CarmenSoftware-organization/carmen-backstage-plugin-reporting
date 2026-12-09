@@ -214,6 +214,8 @@ export interface DesignerState {
   selectedElementIds: string[];
   activeTool: ElementType | "select" | "pan";
   zoom: number;
+  /** Property-panel section open/closed by id (UI only: not report data, not in history). Absent = open. */
+  propSectionOpen: Record<string, boolean>;
   snapEnabled: boolean;
   gridSize: number;
   snapGuides: SnapGuide[];
@@ -266,6 +268,7 @@ export interface DesignerState {
   clearSelection: () => void;
   setActiveTool: (tool: ElementType | "select" | "pan") => void;
   setZoom: (zoom: number) => void;
+  setPropSectionOpen: (id: string, open: boolean) => void;
   setRulerUnit: (unit: RulerUnit) => void;
   moveElement: (id: string, x: number, y: number) => void;
   resizeElement: (id: string, width: number, height: number) => void;
@@ -353,6 +356,7 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
 
   // Canvas
   zoom: 1,
+  propSectionOpen: {},
   snapEnabled: true,
   gridSize: 8,
   snapGuides: [],
@@ -669,6 +673,8 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
 
   /** Zoom is clamped to 0.1x - 3x. */
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(3, zoom)) }),
+  setPropSectionOpen: (id, open) =>
+    set((state) => ({ propSectionOpen: { ...state.propSectionOpen, [id]: open } })),
 
   setRulerUnit: (unit) => set({ rulerUnit: unit }),
 

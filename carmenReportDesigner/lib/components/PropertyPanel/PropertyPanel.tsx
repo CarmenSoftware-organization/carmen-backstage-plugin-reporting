@@ -255,7 +255,7 @@ export function PropertyPanel() {
           {/* band view */}
           {activeView === "band" && (
             <div className="prop-sections">
-              <PropSection title={t.props.bandManagement}>
+              <PropSection id="band:management" title={t.props.bandManagement}>
                 <div className="band-list">
                   {report.bands.map((b) => (
                     <div key={b.id} className={`band-item${b.id === currentBand?.id ? " active" : ""}`} style={b.type === "detail" ? { flexWrap: "wrap", rowGap: 6 } : undefined}>
@@ -295,7 +295,7 @@ export function PropertyPanel() {
               </PropSection>
 
               {currentBand && (
-                <PropSection title={t.props.currentBand}>
+                <PropSection id="band:current" title={t.props.currentBand}>
                   <ExprProvider target={currentBand} onUpdate={updateBandExpr}>
                     <PropRow label={t.props.bandHeight} help={t.props.helpBandHeight} bind="height">
                       <LengthInput value={currentBand.height} onChange={(px) => patchBand({ height: px })} />
@@ -344,7 +344,7 @@ export function PropertyPanel() {
           {/* page view */}
           {activeView === "page" && (
             <div className="prop-sections">
-              <PropSection title={t.props.pageSettings}>
+              <PropSection id="page:settings" title={t.props.pageSettings}>
                 <PropRow label={t.props.orientation}>
                   <div className="prop-toggle-group">
                     <button className={`toggle-btn ${ps.width <= ps.height ? "active" : ""}`}
@@ -379,7 +379,7 @@ export function PropertyPanel() {
                   <span className="prop-unit">{rulerUnit}</span>
                 </PropRow>
               </PropSection>
-              <PropSection title={t.props.paperPresets}>
+              <PropSection id="page:presets" title={t.props.paperPresets}>
                 <div className="preset-grid">
                   {PAPER_PRESETS.map((preset, i) => (
                     <button key={i} className="preset-btn"
@@ -389,7 +389,7 @@ export function PropertyPanel() {
                   ))}
                 </div>
               </PropSection>
-              <PropSection title={t.props.overlay}>
+              <PropSection id="page:overlay" title={t.props.overlay}>
                 <PropRow label={t.props.overlayEnabled}>
                   <PropSwitch checked={overlay.enabled} onChange={(v) => updateOverlay({ enabled: v })} />
                 </PropRow>
