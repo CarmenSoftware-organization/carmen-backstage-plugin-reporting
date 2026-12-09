@@ -120,7 +120,7 @@ function Editor<T>({
     case "textarea":
       return (
         <>
-          <textarea className="prop-input" rows={3} value={String(shown ?? "")} placeholder="{fieldName}"
+          <textarea className="prop-textarea" rows={3} value={String(shown ?? "")} placeholder="{fieldName}"
             onChange={(e) => write(e.target.value)} />
           <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
             onClick={() => setDialogOpen(true)}>…</button>
@@ -151,13 +151,13 @@ function Editor<T>({
       // The native picker has no "transparent"; show it as white (the stored value stays until the user picks).
       const c = typeof shown === "string" && /^#[0-9a-fA-F]{6}$/.test(shown) ? shown
         : shown === "transparent" ? "#ffffff" : "#000000";
-      return <input type="color" value={c} onChange={(e) => write(e.target.value)} />;
+      return <input type="color" className="prop-color" value={c} onChange={(e) => write(e.target.value)} />;
     }
     case "switch":
       return <PropSwitch checked={!!shown} onChange={(v) => write(v)} />;
     case "select":
       return (
-        <select className="prop-input" value={String(shown ?? "")} onChange={(e) => write(e.target.value)}>
+        <select className="prop-select" value={String(shown ?? "")} onChange={(e) => write(e.target.value)}>
           {/* a stored value outside the list stays selectable so opening the panel never rewrites it */}
           {typeof shown === "string" && shown !== "" && !(def.options ?? []).some((o) => o.value === shown) && (
             <option value={shown}>{shown}</option>
@@ -189,7 +189,7 @@ function Editor<T>({
     }
     case "fontFamily":
       return (
-        <select className="prop-input" value={canonicalFamily(typeof shown === "string" ? shown : undefined)}
+        <select className="prop-select" value={canonicalFamily(typeof shown === "string" ? shown : undefined)}
           onChange={(e) => write(e.target.value)}>
           {FONT_FAMILIES.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
         </select>
