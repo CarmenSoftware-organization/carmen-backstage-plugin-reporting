@@ -1,7 +1,7 @@
 /** Editor for the selected table cell. */
 import { useState } from "react";
 import type {
-  ReportElement, TableElement, TableCell, FontConfig, Padding, Borders, BorderStyle,
+  ReportElement, TableElement, TableCell, FontConfig, Padding, Borders,
 } from "../../../types";
 import { useT } from "../../i18n";
 import { PropSection } from "./PropSection";
@@ -10,6 +10,8 @@ import { PropSwitch } from "./PropSwitch";
 import { Segmented } from "./Segmented";
 import { StyleButtons } from "./StyleButtons";
 import { BorderEdit } from "./BorderEdit";
+import { bordersWrites, type BorderChange } from "./schema/borders";
+import { setPath } from "../../../utils/pathWrite";
 import { TextEditorDialog } from "./TextEditorDialog";
 import { FONT_FAMILIES, canonicalFamily } from "../../../engine/fontFamilies";
 
@@ -45,10 +47,12 @@ export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPr
     patchCell({ font: { ...(cell.font || BASE_CELL_FONT), ...patch } });
   const toggleFont = (k: "bold" | "italic" | "underline") => patchFont({ [k]: !cell.font?.[k] });
 
-  const patchBorder = (side: "top" | "bottom" | "left" | "right", style: BorderStyle, color?: string) => {
-    const edge = () => ({ style: "solid" as BorderStyle, width: 1, color: "#000" });
-    const borders: Borders = { ...(cell.borders || { top: edge(), bottom: edge(), left: edge(), right: edge() }) };
-    borders[side] = { ...borders[side], style, width: 1, color: color ?? borders[side]?.color ?? "#000000" };
+  const patchBorder = (side: keyof Borders, change: BorderChange) => {
+    const writes = bordersWrites(cell.borders, side, change);
+    if (writes.length === 0) return;
+    let next = { borders: cell.borders } as { borders?: Borders };
+    writes.forEach((w) => { next = setPath(next, w.path, w.value); });
+    const borders = next.borders && Object.keys(next.borders).length > 0 ? next.borders : undefined;
     patchCell({ borders });
   };
 
@@ -125,8 +129,10 @@ export function CellProperties({ element, rowIndex, colIndex, onUpdate }: CellPr
             <BorderEdit
               borderStyle={cell.borders?.[side]?.style}
               color={cell.borders?.[side]?.color}
-              onStyle={(s) => patchBorder(side, s)}
-              onColor={(c) => patchBorder(side, cell.borders?.[side]?.style || "solid", c)}
+              width={cell.borders?.[side]?.width}
+              onStyle={(s) => patchBorder(side, { style: s })}
+              onWidth={(w) => patchBorder(side, { width: w })}
+              onColor={(c) => patchBorder(side, { color: c })}
             />
           </PropRow>
         ))}

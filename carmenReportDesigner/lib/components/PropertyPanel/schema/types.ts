@@ -7,7 +7,7 @@ import type { Dict } from "../../../../i18n/en";
 
 export type EditorKind =
   | "text" | "textarea" | "number" | "length" | "color" | "switch" | "select"
-  | "segmented" | "field" | "fontFamily" | "bandTypes" | "padding";
+  | "segmented" | "field" | "fontFamily" | "bandTypes" | "padding" | "borders";
 
 export type Unit = "ruler" | "px" | "pt" | "deg" | "pct";
 

@@ -1,7 +1,9 @@
 /** Property grid body for one selected element. */
 import type { ComponentType } from "react";
-import type { BorderStyle, Borders, ReportElement, ShiftMode } from "../../../types";
+import type { Borders, ReportElement, ShiftMode } from "../../../types";
 import { BorderEdit } from "./BorderEdit";
+import { bordersWrites, type BorderChange } from "./schema/borders";
+import { setPath } from "../../../utils/pathWrite";
 import { useDesignerStore } from "../../store";
 import { useT } from "../../i18n";
 import { LengthInput } from "./LengthInput";
@@ -62,14 +64,12 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
   };
 
   /** One edge of a format's borders: "none" removes the edge so the element's own one shows. */
-  const patchFormatBorder = (idx: number, side: keyof Borders, style: BorderStyle | null, color?: string) => {
-    const borders: Borders = { ...(formats[idx].borders ?? {}) };
-    if (style === "none") delete borders[side];
-    else {
-      const prev = borders[side];
-      borders[side] = { style: style ?? prev?.style ?? "solid", width: prev?.width ?? 1, color: color ?? prev?.color ?? "#000000" };
-    }
-    patchFormat(idx, { borders: Object.keys(borders).length > 0 ? borders : undefined });
+  const patchFormatBorder = (idx: number, side: keyof Borders, change: BorderChange) => {
+    const writes = bordersWrites(formats[idx].borders, side, change);
+    if (writes.length === 0) return;
+    let next = { borders: formats[idx].borders } as { borders?: Borders };
+    writes.forEach((w) => { next = setPath(next, w.path, w.value); });
+    patchFormat(idx, { borders: next.borders && Object.keys(next.borders).length > 0 ? next.borders : undefined });
   };
   const sideLabel: Record<keyof Borders, string> = {
     top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
@@ -145,8 +145,10 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
                   <BorderEdit
                     borderStyle={cf.borders?.[side]?.style}
                     color={cf.borders?.[side]?.color}
-                    onStyle={(st) => patchFormatBorder(idx, side, st)}
-                    onColor={(c) => patchFormatBorder(idx, side, null, c)}
+                    width={cf.borders?.[side]?.width}
+                    onStyle={(st) => patchFormatBorder(idx, side, { style: st })}
+                    onWidth={(w) => patchFormatBorder(idx, side, { width: w })}
+                    onColor={(c) => patchFormatBorder(idx, side, { color: c })}
                   />
                 </PropRow>
               ))}

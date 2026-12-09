@@ -6,9 +6,11 @@
 import type { ReactNode } from "react";
 import { useT } from "../../../i18n";
 import { useDesignerStore } from "../../../store";
-import type { BandType } from "../../../../types";
+import type { BandType, Borders } from "../../../../types";
 import { FONT_FAMILIES, canonicalFamily } from "../../../../engine/fontFamilies";
 import { LengthInput } from "../LengthInput";
+import { BorderEdit } from "../BorderEdit";
+import { bordersWrites } from "./borders";
 import { PropSwitch } from "../PropSwitch";
 import { Segmented } from "../Segmented";
 import type { PropDef, Unit } from "./types";
@@ -53,6 +55,10 @@ function Editor<T>({
     const v = (t.props as Record<string, unknown>)[l];
     return typeof v === "string" ? v : l;
   };
+
+  // Sub-path writes go straight to onWrite: the optional ⇔ default rule is for scalar values.
+  const emitBorders = (cur: Borders | undefined, s: keyof Borders, change: Parameters<typeof bordersWrites>[2]) =>
+    bordersWrites(cur, s, change).forEach((w) => onWrite(w.value, w.path.replace(/^borders/, def.key)));
 
   switch (def.editor) {
     case "text":
@@ -157,6 +163,27 @@ function Editor<T>({
             <label key={s}>
               <span className="prop-unit">{side(s)}</span>
               <LengthInput value={Number(pad[s] ?? 0)} onChange={(px) => onWrite(clamp(px), `${def.key}.${s}`)} />
+            </label>
+          ))}
+        </div>
+      );
+    }
+    case "borders": {
+      const borders = (shown && typeof shown === "object" ? shown : undefined) as Borders | undefined;
+      const sideLabel = {
+        top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
+      };
+      return (
+        <div>
+          {PADDING_SIDES.map((s) => (
+            <label key={s} style={{ display: "block" }}>
+              <span className="prop-unit">{sideLabel[s]}</span>
+              <BorderEdit
+                borderStyle={borders?.[s]?.style} color={borders?.[s]?.color} width={borders?.[s]?.width}
+                onStyle={(st) => emitBorders(borders, s, { style: st })}
+                onWidth={(w) => emitBorders(borders, s, { width: w })}
+                onColor={(c) => emitBorders(borders, s, { color: c })}
+              />
             </label>
           ))}
         </div>
