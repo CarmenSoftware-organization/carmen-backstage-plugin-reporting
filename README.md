@@ -33,11 +33,10 @@ Then register it in the host's `src/plugins/bundled.ts` (and its `i18n` in `bund
 - `/report-templates`
 - `/report-templates/new`
 - `/report-templates/:id/edit`
-- `/dashboard-templates`
 
 ## Feature flags
 
-`report_templates`, `report_form_groups`, `dashboard_templates` — switch at `/backstage/features` (`active` / `inactive` / `hide`).
+`report_templates`, `report_form_groups` — switch at `/backstage/features` (`active` / `inactive` / `hide`).
 
 ## Report designer
 
@@ -52,3 +51,5 @@ This repo does not build or test on its own. Work inside the host's submodule fo
 first, then commit the new submodule pointer in the host.
 
 Rules for plugins: see `src/plugins/README.md` in the host.
+
+Dashboard Templates (`/dashboard-templates`) moved to its own plugin, `carmen-backstage-plugin-dashboard-templates`, in 1.2.0.

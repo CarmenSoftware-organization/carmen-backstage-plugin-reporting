@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { FileText, LayoutGrid, LayoutDashboard } from 'lucide-react';
+import { FileText, LayoutGrid } from 'lucide-react';
 import type { BackstagePlugin } from '@carmen/backstage-plugin-sdk';
 
 /**
@@ -9,7 +9,7 @@ import type { BackstagePlugin } from '@carmen/backstage-plugin-sdk';
 const plugin: BackstagePlugin = {
   id: 'reporting',
   name: 'Reporting',
-  version: '1.1.1',
+  version: '1.2.0',
   routes: [
     {
       path: '/report-form-groups',
@@ -35,22 +35,14 @@ const plugin: BackstagePlugin = {
       requiredPermission: 'report_template.update',
       feature: 'report_templates',
     },
-    {
-      path: '/dashboard-templates',
-      component: lazy(() => import('./pages/DashboardTemplateManagement')),
-      requiredPermission: 'dashboard_template.read',
-      feature: 'dashboard_templates',
-    },
   ],
   nav: [
     { path: '/report-templates', labelKey: 'nav.reportTemplates', icon: FileText, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_templates', order: 10 },
     { path: '/report-form-groups', labelKey: 'nav.formGroups', icon: LayoutGrid, permission: 'report_template.read', groupKey: 'navGroup.content', feature: 'report_form_groups', order: 20 },
-    { path: '/dashboard-templates', labelKey: 'nav.dashboardTemplates', icon: LayoutDashboard, permission: 'dashboard_template.read', groupKey: 'navGroup.content', feature: 'dashboard_templates', order: 30 },
   ],
   features: [
     { key: 'report_templates', labelKey: 'nav.reportTemplates', groupKey: 'navGroup.content', defaultState: 'active', order: 10 },
     { key: 'report_form_groups', labelKey: 'nav.formGroups', groupKey: 'navGroup.content', defaultState: 'active', order: 20 },
-    { key: 'dashboard_templates', labelKey: 'nav.dashboardTemplates', groupKey: 'navGroup.content', defaultState: 'active', order: 30 },
   ],
 };
 
