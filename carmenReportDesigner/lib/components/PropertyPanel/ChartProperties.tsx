@@ -1,5 +1,7 @@
 import type { ReportElement, ChartElement, ChartAggregate } from "../../../types";
+import { useState } from "react";
 import { useT } from "../../i18n";
+import { splitCsv, parseNumberList } from "./chartData";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
 
@@ -12,14 +14,33 @@ const AGGREGATES: ChartAggregate[] = ["sum", "count", "avg", "min", "max"];
 
 type ChartSeries = ChartElement["chartData"]["series"][number];
 
-const splitCsv = (text: string): string[] =>
-  text.trim() === "" ? [] : text.split(",").map((v) => v.trim());
-
 /** Comma-separated editor; commits on blur so a trailing comma can be typed. */
 function CsvInput({ value, onCommit }: { value: string; onCommit: (text: string) => void }) {
   return (
     <input type="text" className="prop-input" key={value} defaultValue={value}
       onBlur={(e) => { if (e.target.value !== value) onCommit(e.target.value); }} />
+  );
+}
+
+/** Fixed-data editor: keeps the typed text and shows an error while it has non-numbers. */
+function NumberListRow({ label, value, onCommit }: { label: string; value: string; onCommit: (values: number[]) => void }) {
+  const t = useT();
+  const [draft, setDraft] = useState(value);
+  const [bad, setBad] = useState<string[]>([]);
+  const commit = () => {
+    if (draft === value) { setBad([]); return; }
+    const parsed = parseNumberList(draft);
+    setBad(parsed.bad);
+    if (parsed.bad.length === 0) onCommit(parsed.values);
+  };
+  return (
+    <>
+      <PropRow label={label}>
+        <input type="text" className="prop-input" value={draft} aria-invalid={bad.length > 0 ? "true" : undefined}
+          onChange={(e) => setDraft(e.target.value)} onBlur={commit} />
+      </PropRow>
+      {bad.length > 0 && <div className="prop-error" role="alert">{t.props.chartNotANumber(bad.join(", "))}</div>}
+    </>
   );
 }
 
@@ -81,10 +102,8 @@ export function ChartProperties({ element, onUpdate }: ChartPropertiesProps) {
               ))}
             </select>
           </PropRow>
-          <PropRow label={t.props.chartFixedData}>
-            <CsvInput value={s.data.join(", ")}
-              onCommit={(text) => patchSeries(i, { data: splitCsv(text).map((v) => (Number.isFinite(Number(v)) ? Number(v) : 0)) })} />
-          </PropRow>
+          <NumberListRow key={`${element.id}:${i}:${s.data.join(", ")}`} label={t.props.chartFixedData}
+            value={s.data.join(", ")} onCommit={(data) => patchSeries(i, { data })} />
         </div>
       ))}
       <PropRow label="">

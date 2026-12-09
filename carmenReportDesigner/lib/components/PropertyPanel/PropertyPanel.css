@@ -190,6 +190,15 @@
     &:focus { border-color: var(--c-accent); }
   }
 
+  .prop-error {
+    margin: -2px 0 4px;
+    padding: 0 8px;
+    color: var(--c-danger-text);
+    font-size: var(--fs-sm);
+  }
+
+  .prop-input[aria-invalid="true"] { border-color: var(--c-danger); }
+
   .prop-input-sm {
     flex: 1 1 0;
     width: 100%;
