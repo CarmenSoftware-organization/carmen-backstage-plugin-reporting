@@ -8,6 +8,6 @@ export const subreportCoverage: Coverage<T> = {
   reportPath: { notInPanel: "bespoke report picker" },
   parameters: { notInPanel: "bespoke parameter rows" },
   subParts: { notInPanel: "render-only" },
-  masterField: [{ key: "masterField", label: "masterField", help: "helpMasterField", section: "data", editor: "field", optional: true }],
-  childField: [{ key: "childField", label: "childField", help: "helpChildField", section: "data", editor: "field", optional: true }],
+  masterField: { notInPanel: "bespoke: master/child pickers live in SubreportProperties" },
+  childField: { notInPanel: "bespoke: childField needs the child report's fields" },
 };

@@ -3,7 +3,7 @@
  * from `def.editor`; it owns the "optional ⇔ default" rule so schemas only
  * declare `default` + `optional`.
  */
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useT } from "../../../i18n";
 import { useDesignerStore } from "../../../store";
 import type { BandType, Borders } from "../../../../types";
@@ -55,10 +55,13 @@ function NumberInput({
   clamp: (n: number) => number; onCommit: (n: number | undefined) => void;
 }) {
   const [typed, setTyped] = useState<string | null>(null);
+  const focusText = useRef("");
   const shown = typed ?? (value === undefined || value === null ? "" : String(value));
   const finish = () => {
     const text = typed ?? "";
     setTyped(null);
+    // Focus + leave without editing must write nothing (the stored value may be out of range).
+    if (text === focusText.current) return;
     const n = parseFloat(text);
     if (text.trim() === "" || !Number.isFinite(n)) {
       if (text.trim() === "" && optional && value !== undefined) onCommit(undefined);
@@ -69,7 +72,11 @@ function NumberInput({
   };
   return (
     <input type="number" className="prop-input-sm" value={shown} min={min} max={max} step={step}
-      onFocus={() => setTyped(value === undefined || value === null ? "" : String(value))}
+      onFocus={() => {
+        const text = value === undefined || value === null ? "" : String(value);
+        focusText.current = text;
+        setTyped(text);
+      }}
       onChange={(e) => {
         setTyped(e.target.value);
         const n = parseFloat(e.target.value);
