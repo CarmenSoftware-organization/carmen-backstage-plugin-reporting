@@ -74,7 +74,7 @@ function Editor<T>({
           <input type="number" className="prop-input-sm" value={shown === undefined || shown === null ? "" : String(shown)}
             min={def.min} max={def.max} step={def.step}
             onChange={(e) => {
-              if (e.target.value === "") return write(undefined);
+              if (e.target.value === "") return def.optional ? write(undefined) : undefined;
               const n = parseFloat(e.target.value);
               if (Number.isFinite(n)) write(clamp(n));
             }} />
