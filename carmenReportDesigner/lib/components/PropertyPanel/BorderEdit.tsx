@@ -1,6 +1,7 @@
 /** Style dropdown + width + colour swatch for one border edge. Width/colour are disabled while the edge is absent. */
 import type { BorderStyle } from "../../../types";
 import { useT } from "../../i18n";
+import { NumberInput } from "./schema/editors";
 
 const BORDER_STYLES: BorderStyle[] = ["none", "solid", "dashed", "dotted"];
 
@@ -25,7 +26,7 @@ export function BorderEdit({ borderStyle, color, width, onStyle, onWidth, onColo
   const absent = !borderStyle || borderStyle === "none";
   return (
     <div className="border-config">
-      <select className="prop-select-sm" value={borderStyle || "none"} onChange={(e) => onStyle?.(e.target.value as BorderStyle)}>
+      <select className="prop-select-sm" aria-label={t.props.border} value={borderStyle || "none"} onChange={(e) => onStyle?.(e.target.value as BorderStyle)}>
         {BORDER_STYLES.map((s) => (
           <option key={s} value={s}>
             {names[s]}
@@ -33,12 +34,9 @@ export function BorderEdit({ borderStyle, color, width, onStyle, onWidth, onColo
         ))}
       </select>
       {onWidth && (
-        <input type="number" className="prop-input-sm" min={0} step={1} disabled={absent} title={t.props.borderWidth}
-          value={absent ? "" : String(width ?? 1)}
-          onChange={(e) => {
-            const n = parseFloat(e.target.value);
-            if (Number.isFinite(n) && n >= 0) onWidth(n);
-          }} />
+        <NumberInput min={0} step={1} disabled={absent} ariaLabel={t.props.borderWidth}
+          value={absent ? undefined : width ?? 1}
+          onCommit={(n) => { if (n !== undefined && n >= 0) onWidth(n); }} />
       )}
       <input type="color" className="prop-color-sm" disabled={absent} value={color || "#000000"} onChange={(e) => onColor?.(e.target.value)} />
     </div>

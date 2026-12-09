@@ -48,12 +48,13 @@ function UnitSuffix({ unit }: { unit?: Unit }) {
  * valid parse unclamped, and clamps on blur / Enter. Empty on blur: an optional
  * def writes `undefined`, a required one restores the previous value.
  */
-function NumberInput({
-  value, min, max, step, optional, clamp, onCommit,
+export function NumberInput({
+  value, min, max, step, optional, disabled, ariaLabel, onCommit,
 }: {
-  value: unknown; min?: number; max?: number; step?: number; optional: boolean;
-  clamp: (n: number) => number; onCommit: (n: number | undefined) => void;
+  value: number | undefined; min?: number; max?: number; step?: number; optional?: boolean;
+  disabled?: boolean; ariaLabel?: string; onCommit: (v: number | undefined) => void;
 }) {
+  const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n));
   const [typed, setTyped] = useState<string | null>(null);
   const focusText = useRef("");
   const shown = typed ?? (value === undefined || value === null ? "" : String(value));
@@ -72,6 +73,7 @@ function NumberInput({
   };
   return (
     <input type="number" className="prop-input-sm" value={shown} min={min} max={max} step={step}
+      disabled={disabled} aria-label={ariaLabel}
       onFocus={() => {
         const text = value === undefined || value === null ? "" : String(value);
         focusText.current = text;
@@ -134,8 +136,8 @@ function Editor<T>({
       return (
         <>
           <NumberInput
-            value={shown} min={def.min} max={def.max} step={def.step} optional={!!def.optional}
-            clamp={clamp} onCommit={(n) => write(n)}
+            value={typeof shown === "number" ? shown : undefined} min={def.min} max={def.max} step={def.step}
+            optional={!!def.optional} onCommit={(n) => write(n)}
           />
           <UnitSuffix unit={def.unit} />
         </>
@@ -217,11 +219,13 @@ function Editor<T>({
         top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
       })[s];
       return (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 4 }}>
-          {PADDING_SIDES.map((s) => (
-            <label key={s}>
+        <div className="prop-padding-grid">
+          {/* 2 x 2: Top/Right, Bottom/Left */}
+          {(["top", "right", "bottom", "left"] as const).map((s) => (
+            <label key={s} className="prop-pad-cell">
               <span className="prop-unit">{side(s)}</span>
               <LengthInput value={Number(pad[s] ?? 0)} onChange={(px) => onWrite(clamp(px), `${def.key}.${s}`)} />
+              <UnitSuffix unit="ruler" />
             </label>
           ))}
         </div>
@@ -233,9 +237,9 @@ function Editor<T>({
         top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
       };
       return (
-        <div>
+        <div className="prop-border-list">
           {PADDING_SIDES.map((s) => (
-            <label key={s} style={{ display: "block" }}>
+            <label key={s} className="prop-border-side">
               <span className="prop-unit">{sideLabel[s]}</span>
               <BorderEdit
                 borderStyle={borders?.[s]?.style} color={borders?.[s]?.color} width={borders?.[s]?.width}

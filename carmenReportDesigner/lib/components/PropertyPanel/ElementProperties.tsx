@@ -64,15 +64,16 @@ export function ElementProperties({ element, onUpdate, onWrite }: ElementPropert
   return (
     <ExprProvider target={element} onUpdate={onUpdate}>
       <div className="prop-sections">
-        <div className="prop-section">
-          <div className="prop-section-body">
+        <SchemaSections
+          element={element}
+          defs={defs}
+          onWrite={(writes) => onWrite([element.id], writes)}
+          basicLead={(
             <PropRow label={t.props.type}>
               <span className="prop-type-badge">{typeLabel(element.type)}</span>
             </PropRow>
-          </div>
-        </div>
-
-        <SchemaSections element={element} defs={defs} onWrite={(writes) => onWrite([element.id], writes)} />
+          )}
+        />
 
         {Editor && <Editor element={element} onUpdate={onUpdate} />}
 
@@ -93,7 +94,7 @@ export function ElementProperties({ element, onUpdate, onWrite }: ElementPropert
                   onChange={(e) => patchFormat(idx, { font: { ...cf.font, color: e.target.value } })} />
               </PropRow>
               {formatsCanBorder && (["top", "bottom", "left", "right"] as const).map((side) => (
-                <PropRow key={side} label={`${t.props.border} · ${sideLabel[side]}`}>
+                <PropRow key={side} wide label={`${t.props.border} · ${sideLabel[side]}`}>
                   <BorderEdit
                     borderStyle={cf.borders?.[side]?.style}
                     color={cf.borders?.[side]?.color}

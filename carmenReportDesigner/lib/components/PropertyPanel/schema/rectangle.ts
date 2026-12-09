@@ -14,5 +14,5 @@ export const rectangleCoverage: Coverage<T> = {
     key: "borderRadius", label: "cornerRadius", help: "helpCornerRadius", section: "appearance",
     editor: "number", unit: "px", min: 0,
   }],
-  borders: [{ key: "borders", label: "borders", help: "helpRectBorders", section: "border", editor: "borders" }],
+  borders: [{ key: "borders", label: "borders", help: "helpRectBorders", section: "border", editor: "borders", wide: true }],
 };
