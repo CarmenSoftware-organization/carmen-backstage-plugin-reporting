@@ -466,7 +466,7 @@ export const en = {
     helpBandFilter: "Keep only the rows where this expression is true.",
     helpBandSort: "Order rows by a field or formula. Use the arrow for descending.",
     helpBandKeepTogether: "Keep this band on the same page as the next band.",
-    helpBandCanShrink: "Collapse the band height to 0 when it prints nothing.",
+    helpBandCanShrink: "Shrink the band to fit what it prints.",
     helpBandPrintOnBottom: "Print the report footer at the bottom of the last page.",
     helpBandKeepGroupTogether: "Move the whole group to a new page if it does not fit on this one.",
     helpFit: "How the image fills the box.",

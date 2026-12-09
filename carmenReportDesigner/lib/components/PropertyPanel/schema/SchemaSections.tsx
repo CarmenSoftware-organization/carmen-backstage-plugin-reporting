@@ -17,9 +17,9 @@ export interface SchemaSectionsProps<T extends object> {
   ids: string[];
   defs: PropDef<T>[];
   /** Same writes to every id in `ids` (one undo step). */
-  onWrite: (ids: string[], writes: PathWrite[]) => void;
+  onWrite: (ids: string[], writes: PathWrite[], discrete?: boolean) => void;
   /** Different writes per element, applied as one undo step (multi-select only). */
-  onWriteEach?: (groups: { ids: string[]; writes: PathWrite[] }[]) => void;
+  onWriteEach?: (groups: { ids: string[]; writes: PathWrite[] }[], discrete?: boolean) => void;
   /** Rendered as the first row of the Basic section. */
   basicLead?: ReactNode;
 }
@@ -46,9 +46,9 @@ export function SchemaSections<T extends object>({ elements, ids, defs, onWrite,
   const ctx: EditorCtx = multi
     ? {
       fields, elements,
-      each: (build) => (onWriteEach
-        ? onWriteEach(elements.map((el, i) => ({ ids: [ids[i]], writes: build(el) })))
-        : elements.forEach((el, i) => onWrite([ids[i]], build(el)))),
+      each: (build, discrete) => (onWriteEach
+        ? onWriteEach(elements.map((el, i) => ({ ids: [ids[i]], writes: build(el) })), discrete)
+        : elements.forEach((el, i) => onWrite([ids[i]], build(el), discrete))),
     }
     : { fields };
 
@@ -70,7 +70,7 @@ export function SchemaSections<T extends object>({ elements, ids, defs, onWrite,
                   {renderEditor(
                     d,
                     v.value,
-                    (value, path) => onWrite(ids, [{ path: path ?? d.key, value }]),
+                    (value, path, discrete) => onWrite(ids, [{ path: path ?? d.key, value }], discrete),
                     ctx,
                     v.mixed,
                   )}

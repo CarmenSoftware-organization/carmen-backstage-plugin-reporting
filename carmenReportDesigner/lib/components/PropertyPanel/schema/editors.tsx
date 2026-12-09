@@ -33,14 +33,14 @@ export interface EditorCtx {
   /** Multi-select: the selected elements (for per-side / per-type mixed state). */
   elements?: object[];
   /** Multi-select: one write per element, applied in a single undo step. */
-  each?: (build: (el: object) => PathWrite[]) => void;
+  each?: (build: (el: object) => PathWrite[], discrete?: boolean) => void;
 }
 
 /**
  * `onWrite(value)` writes to `def.key`; `onWrite(value, path)` writes to another
  * path (used by `padding`, which writes `padding.top` etc. as separate writes).
  */
-export type EditorWrite = (value: unknown, path?: string) => void;
+export type EditorWrite = (value: unknown, path?: string, discrete?: boolean) => void;
 
 function UnitSuffix({ unit }: { unit?: Unit }) {
   const ruler = useDesignerStore((s) => s.rulerUnit);
@@ -104,8 +104,10 @@ function Editor<T>({
   const dash = mixed ? "—" : undefined;
   // optional: picking the default removes the key again.
   // An optional text/field cleared to "" is stored absent (never as an empty string).
-  const write: EditorWrite = (v, path) =>
-    onWrite(def.optional && (v === def.default || (v === "" && def.default === undefined)) ? undefined : v, path);
+  const write: EditorWrite = (v, path, discrete) =>
+    onWrite(def.optional && (v === def.default || (v === "" && def.default === undefined)) ? undefined : v, path, discrete);
+  /** Switch / select / segmented / checkbox picks: always their own undo step. */
+  const writeDiscrete = (v: unknown) => write(v, undefined, true);
   const clamp = (n: number) =>
     Math.min(def.max ?? Infinity, Math.max(def.min ?? -Infinity, n));
   const labelOf = (l: string) => {
@@ -115,10 +117,10 @@ function Editor<T>({
 
   // Sub-path writes go straight to onWrite: the optional ⇔ default rule is for scalar values.
   // Several elements: each gets the writes for its own edge, applied as one undo step.
-  const emitBorders = (cur: Borders | undefined, s: keyof Borders, change: Parameters<typeof bordersWrites>[2]) => {
+  const emitBorders = (cur: Borders | undefined, s: keyof Borders, change: Parameters<typeof bordersWrites>[2], discrete = false) => {
     const rekey = (ws: PathWrite[]) => ws.map((w) => ({ path: w.path.replace(/^borders/, def.key), value: w.value }));
-    if (ctx.each) ctx.each((el) => rekey(bordersWrites((getPath(el, def.key) as Borders | undefined), s, change)));
-    else bordersWrites(cur, s, change).forEach((w) => onWrite(w.value, w.path.replace(/^borders/, def.key)));
+    if (ctx.each) ctx.each((el) => rekey(bordersWrites((getPath(el, def.key) as Borders | undefined), s, change)), discrete);
+    else bordersWrites(cur, s, change).forEach((w) => onWrite(w.value, w.path.replace(/^borders/, def.key), discrete));
   };
 
   switch (def.editor) {
@@ -164,18 +166,19 @@ function Editor<T>({
       );
     case "color": {
       // The native picker has no "transparent"; show it as white (the stored value stays until the user picks).
+      // Mixed: seed #000001 (looks black) so picking black still fires a change.
       const c = typeof shown === "string" && /^#[0-9a-fA-F]{6}$/.test(shown) ? shown
-        : shown === "transparent" ? "#ffffff" : "#000000";
+        : shown === "transparent" ? "#ffffff" : mixed ? "#000001" : "#000000";
       return (
         <input type="color" className="prop-color" value={c} onChange={(e) => write(e.target.value)}
           title={mixed ? t.props.mixed : undefined} style={mixed ? { opacity: 0.35 } : undefined} />
       );
     }
     case "switch":
-      return <PropSwitch checked={!!shown} mixed={mixed} onChange={(v) => write(v)} />;
+      return <PropSwitch checked={!!shown} mixed={mixed} onChange={(v) => writeDiscrete(v)} />;
     case "select":
       return (
-        <select className="prop-select" value={mixed ? "__mixed__" : String(shown ?? "")} onChange={(e) => write(e.target.value)}>
+        <select className="prop-select" value={mixed ? "__mixed__" : String(shown ?? "")} onChange={(e) => writeDiscrete(e.target.value)}>
           {mixed && <option value="__mixed__" disabled>—</option>}
           {/* a stored value outside the list stays selectable so opening the panel never rewrites it */}
           {typeof shown === "string" && shown !== "" && !(def.options ?? []).some((o) => o.value === shown) && (
@@ -191,7 +194,7 @@ function Editor<T>({
         <Segmented
           options={(def.options ?? []).map((o) => ({ value: o.value, label: labelOf(o.label) }))}
           value={shown === undefined ? undefined : String(shown)}
-          onPick={(v) => write(v)}
+          onPick={(v) => writeDiscrete(v)}
         />
       );
     case "field": {
@@ -210,7 +213,7 @@ function Editor<T>({
       return (
         <select className="prop-select"
           value={mixed ? "__mixed__" : canonicalFamily(typeof shown === "string" ? shown : undefined)}
-          onChange={(e) => write(e.target.value)}>
+          onChange={(e) => writeDiscrete(e.target.value)}>
           {mixed && <option value="__mixed__" disabled>—</option>}
           {FONT_FAMILIES.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
         </select>
@@ -237,8 +240,8 @@ function Editor<T>({
                       const next = ALL_BAND_TYPES.filter((x) => (x === b ? on : cur.indexOf(x) >= 0));
                       return next.length ? next : undefined;
                     };
-                    if (ctx.each) ctx.each((el) => [{ path: def.key, value: pick(listOf(el)) }]);
-                    else write(pick(sel));
+                    if (ctx.each) ctx.each((el) => [{ path: def.key, value: pick(listOf(el)) }], true);
+                    else writeDiscrete(pick(sel));
                   }} />
                 {t.bands[b]}
               </label>
@@ -288,7 +291,7 @@ function Editor<T>({
                   borderStyle={st.value as BorderStyle | undefined}
                   color={c.value as string | undefined} width={w.value as number | undefined}
                   mixed={{ style: st.mixed, width: w.mixed, color: c.mixed }}
-                  onStyle={(x) => emitBorders(borders, s, { style: x })}
+                  onStyle={(x) => emitBorders(borders, s, { style: x }, true)}
                   onWidth={(n) => emitBorders(borders, s, { width: n })}
                   onColor={(col) => emitBorders(borders, s, { color: col })}
                 />

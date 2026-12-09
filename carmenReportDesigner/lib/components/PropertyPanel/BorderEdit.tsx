@@ -41,7 +41,7 @@ export function BorderEdit({ borderStyle, color, width, onStyle, onWidth, onColo
           value={absent || mixed?.width ? undefined : width ?? 1} mixed={mixed?.width}
           onCommit={(n) => { if (n !== undefined && n >= 0) onWidth(n); }} />
       )}
-      <input type="color" className="prop-color-sm" disabled={absent} value={color || "#000000"}
+      <input type="color" className="prop-color-sm" disabled={absent} value={color || (mixed?.color ? "#000001" : "#000000")}
         title={mixed?.color ? t.props.mixed : undefined} style={mixed?.color ? { opacity: 0.35 } : undefined} onChange={(e) => onColor?.(e.target.value)} />
     </div>
   );

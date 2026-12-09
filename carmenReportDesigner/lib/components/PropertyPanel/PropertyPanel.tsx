@@ -65,11 +65,11 @@ export function PropertyPanel() {
 
   /** One undo snapshot per burst of element edits: a new selection or a 1s pause starts a new burst. */
   const lastElementEdit = useRef({ key: "", at: 0 });
-  const snapshotForElements = useCallback((ids: string[]) => {
+  const snapshotForElements = useCallback((ids: string[], discrete = false) => {
     const key = ids.join(",");
     const now = Date.now();
     const s = storeApi.getState();
-    if (key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
+    if (discrete || key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
     lastElementEdit.current = { key, at: now };
     return s;
   }, [storeApi]);
@@ -78,16 +78,16 @@ export function PropertyPanel() {
   }, [snapshotForElements]);
 
   /** Path-based multi-element write; shares the undo burst with editElement. */
-  const writeElements = useCallback((ids: string[], writes: PathWrite[]) => {
-    snapshotForElements(ids).updateElements(ids, writes);
+  const writeElements = useCallback((ids: string[], writes: PathWrite[], discrete = false) => {
+    snapshotForElements(ids, discrete).updateElements(ids, writes);
   }, [snapshotForElements]);
 
   /** Different writes per element, one undo step for the whole action. */
-  const writeElementGroups = useCallback((groups: { ids: string[]; writes: PathWrite[] }[]) => {
+  const writeElementGroups = useCallback((groups: { ids: string[]; writes: PathWrite[] }[], discrete = false) => {
     if (groups.every((g) => g.writes.length === 0)) return;
     const all: string[] = [];
     groups.forEach((g) => g.ids.forEach((id) => all.push(id)));
-    const s = snapshotForElements(all);
+    const s = snapshotForElements(all, discrete);
     groups.forEach((g) => { if (g.writes.length > 0) s.updateElements(g.ids, g.writes); });
   }, [snapshotForElements]);
 

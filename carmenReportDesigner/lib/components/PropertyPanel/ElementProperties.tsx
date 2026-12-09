@@ -18,9 +18,9 @@ import { SubreportProperties } from "./SubreportProperties";
 export interface ElementPropertiesProps {
   elements: ReportElement[];
   onUpdate: (id: string, updates: Partial<ReportElement>) => void;
-  onWrite: (ids: string[], writes: PathWrite[]) => void;
+  onWrite: (ids: string[], writes: PathWrite[], discrete?: boolean) => void;
   /** Per-element writes applied as one undo step (multi-select borders / band types). */
-  onWriteEach: (groups: { ids: string[]; writes: PathWrite[] }[]) => void;
+  onWriteEach: (groups: { ids: string[]; writes: PathWrite[] }[], discrete?: boolean) => void;
 }
 
 /** Bespoke sections for what the schema cannot express (series, table grid, report picker). */
