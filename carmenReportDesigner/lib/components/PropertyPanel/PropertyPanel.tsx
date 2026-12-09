@@ -62,26 +62,24 @@ export function PropertyPanel() {
   }, [selectionKey]);
   const activeView = view === "element" && selectedElementIds.length === 0 ? "page" : view;
 
-  /** One undo snapshot per edit sequence, not one per keystroke. */
-  const snapshotTaken = useRef(false);
+  /** One undo snapshot per burst of element edits: a new selection or a 1s pause starts a new burst. */
+  const lastElementEdit = useRef({ key: "", at: 0 });
+  const snapshotForElements = useCallback((ids: string[]) => {
+    const key = ids.join(",");
+    const now = Date.now();
+    const s = storeApi.getState();
+    if (key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
+    lastElementEdit.current = { key, at: now };
+    return s;
+  }, [storeApi]);
   const editElement = useCallback((id: string, updates: Partial<ReportElement>) => {
-    const s = storeApi.getState();
-    if (!snapshotTaken.current) {
-      s.pushHistory();
-      snapshotTaken.current = true;
-    }
-    s.updateElement(id, updates);
-  }, [storeApi]);
+    snapshotForElements([id]).updateElement(id, updates);
+  }, [snapshotForElements]);
 
-  /** Path-based multi-element write; shares the undo snapshot with editElement. */
+  /** Path-based multi-element write; shares the undo burst with editElement. */
   const writeElements = useCallback((ids: string[], writes: PathWrite[]) => {
-    const s = storeApi.getState();
-    if (!snapshotTaken.current) {
-      s.pushHistory();
-      snapshotTaken.current = true;
-    }
-    s.updateElements(ids, writes);
-  }, [storeApi]);
+    snapshotForElements(ids).updateElements(ids, writes);
+  }, [snapshotForElements]);
 
   /** updateBand never records history; one undo step per burst of edits to the same fields. */
   const lastBandEdit = useRef({ key: "", at: 0 });
