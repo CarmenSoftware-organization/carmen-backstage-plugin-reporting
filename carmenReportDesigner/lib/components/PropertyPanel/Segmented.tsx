@@ -9,7 +9,7 @@ export function Segmented<V extends string>({ options, value, onPick }: Segmente
   return (
     <div className="prop-toggle-group">
       {options.map((o) => (
-        <button key={o.value} className={`toggle-btn ${value === o.value ? "active" : ""}`} onClick={() => onPick?.(o.value)}>
+        <button key={o.value} type="button" title={o.label} className={`toggle-btn ${value === o.value ? "active" : ""}`} onClick={() => onPick?.(o.value)}>
           {o.label}
         </button>
       ))}

@@ -41,6 +41,8 @@ export interface PropDef<T> {
   min?: number;
   max?: number;
   step?: number;
+  /** Label on its own line, editor spans the full row width. */
+  wide?: boolean;
 }
 
 export interface NotInPanel {

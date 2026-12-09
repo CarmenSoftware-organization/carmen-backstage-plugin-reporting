@@ -1,7 +1,9 @@
 .rd-root {
   .property-panel {
     /* Width of the property-name column shared by every row of the grid. */
-    --prop-name-col: 44%;
+    --prop-name-col: 38%;
+    container-type: inline-size;
+    container-name: props;
     flex: 1;
     flex-shrink: 0;
     display: flex;
@@ -100,7 +102,7 @@
   .prop-row,
   .prop-field {
     display: grid;
-    grid-template-columns: var(--prop-name-col) minmax(0, 1fr) 18px;
+    grid-template-columns: minmax(96px, var(--prop-name-col)) minmax(0, 1fr) 18px;
     align-items: center;
     column-gap: 6px;
     min-height: 27px;
@@ -109,14 +111,60 @@
     &:hover { background: var(--c-bg-panel); }
   }
 
+  /* Wide / stacked row: label on its own line, editor spans label + value
+     columns, the ƒ column stays on the editor line. */
+  .prop-row.is-wide {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    row-gap: 2px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+
+    > .prop-label { grid-column: 1 / -1; }
+    > .prop-value { grid-column: 1; }
+    > .prop-expr-btn { grid-column: 2; }
+    /* no ƒ button: do not reserve its gutter */
+    &.no-bind > .prop-value { grid-column: 1 / -1; }
+  }
+
+  /* Narrow panel: every row stacks like a wide one. */
+  @container props (max-width: 280px) {
+    .prop-row {
+      grid-template-columns: minmax(0, 1fr) 18px;
+      row-gap: 2px;
+      padding-top: 3px;
+      padding-bottom: 3px;
+
+      > .prop-label { grid-column: 1 / -1; }
+      > .prop-value { grid-column: 1; }
+      > .prop-expr-btn { grid-column: 2; }
+      &.no-bind > .prop-value { grid-column: 1 / -1; }
+    }
+  }
+
   .prop-label,
   .prop-field > label {
+    min-width: 96px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     font-size: var(--fs-md);
     color: var(--c-text);
     text-align: left;
+  }
+
+  .prop-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .prop-value {
@@ -143,9 +191,9 @@
   }
 
   .prop-input-sm {
+    flex: 1 1 0;
     width: 100%;
     min-width: 0;
-    max-width: 110px;
     height: 22px;
     padding: 0 6px;
     background: var(--c-bg-sunken);
@@ -193,7 +241,7 @@
   }
 
   .prop-select-sm {
-    min-width: 0;
+    min-width: 72px;
     height: 22px;
     padding: 2px 4px;
     background: var(--c-bg-sunken);
@@ -217,7 +265,8 @@
   }
 
   .prop-color-sm {
-    width: 24px;
+    flex: 0 0 28px;
+    width: 28px;
     height: 20px;
     padding: 0;
     background: none;
@@ -340,8 +389,14 @@
     border-radius: 4px;
   }
 
+  .prop-value > .prop-toggle-group { flex: 1; min-width: 0; }
+
   .toggle-btn {
-    padding: 3px 8px;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 3px 4px;
     background: transparent;
     border: none;
     color: var(--c-text-dim);
@@ -593,10 +648,42 @@
     }
   }
 
+  /* One border edge on one line: style select | width | colour swatch. */
   .border-config {
     display: flex;
+    align-items: center;
     gap: 4px;
     flex: 1;
+    min-width: 0;
+
+    .prop-select-sm { flex: 1 1 64px; min-width: 64px; }
+    .prop-input-sm { flex: 0 0 48px; width: 48px; }
+  }
+
+  .prop-border-list { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .prop-border-side {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 4px;
+  }
+
+  /* Padding: 2 x 2 (Top/Right, Bottom/Left). */
+  .prop-padding-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    width: 100%;
+  }
+  .prop-pad-cell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+
+    .prop-unit { flex: 0 0 auto; min-width: 30px; }
+    .prop-input-sm { flex: 1 1 0; min-width: 0; }
+    .prop-unit-suffix { margin-left: 0; }
   }
 
   /* Data sources */

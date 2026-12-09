@@ -2,7 +2,7 @@
  * One labeled property. With `bind`, a ƒ button lets the user replace the
  * value by an expression stored in the target's `expressions` map.
  */
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, useId, useState, type ReactNode } from "react";
 import { useT } from "../../i18n";
 import { ExprContext, ExprPrefixContext } from "./exprContext";
 
@@ -11,11 +11,15 @@ export interface PropRowProps {
   /** Longer explanation, shown as a tooltip on the label. */
   help?: string;
   bind?: string;
+  /** Label on its own line, editor spans the row. */
+  wide?: boolean;
   children?: ReactNode;
 }
 
-export function PropRow({ label, help, bind, children }: PropRowProps) {
+export function PropRow({ label, help, bind, wide, children }: PropRowProps) {
   const t = useT();
+  const helpId = useId();
+  const labelId = useId();
   const ctx = useContext(ExprContext);
   const prefix = useContext(ExprPrefixContext);
   const path = bind ? prefix + bind : undefined;
@@ -39,9 +43,10 @@ export function PropRow({ label, help, bind, children }: PropRowProps) {
 
   return (
     <>
-      <div className={`prop-row${expr ? " is-bound" : ""}`}>
-        <label className="prop-label" title={help}>{label}</label>
-        <div className="prop-value">{children}</div>
+      <div className={`prop-row${expr ? " is-bound" : ""}${wide ? " is-wide" : ""}${bindable ? "" : " no-bind"}`}>
+        <label id={labelId} className="prop-label" title={help}>{label}</label>
+        <div className="prop-value" role="group" aria-labelledby={labelId} aria-describedby={help ? helpId : undefined}>{children}</div>
+        {help && <span id={helpId} className="prop-sr-only">{help}</span>}
         {bindable && (
           <button
             type="button"

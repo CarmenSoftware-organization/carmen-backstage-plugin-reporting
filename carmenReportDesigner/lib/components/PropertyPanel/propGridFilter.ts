@@ -23,12 +23,19 @@ const isLabeledRow = (el: Element) =>
 const labelOf = (row: Element): string =>
   (row.querySelector(':scope > .prop-label, :scope > label')?.textContent ?? '').trim();
 
+/** The row's help text (label `title`), searched alongside the label. */
+const helpOf = (row: Element): string =>
+  (row.querySelector(':scope > .prop-label, :scope > label')?.getAttribute('title') ?? '').trim();
+
 const bandNameOf = (item: Element): string =>
   (item.querySelector('.band-item-type')?.textContent ?? '').trim();
 
 /** Every searchable name found inside a free-form block. */
 function namesInside(block: Element): string[] {
-  const rows = Array.from(block.querySelectorAll('.prop-row, .prop-field')).map(labelOf);
+  const rows = Array.from(block.querySelectorAll('.prop-row, .prop-field')).reduce<string[]>(
+    (acc, r) => acc.concat(labelOf(r), helpOf(r)),
+    [],
+  );
   const bands = Array.from(block.querySelectorAll('.band-item')).map(bandNameOf);
   return rows.concat(bands);
 }
@@ -89,7 +96,7 @@ export function applyPropGridFilter(
     let shown = false;
     for (const g of buildGroups(body)) {
       if (needle) {
-        const rowHit = g.row !== null && contains(g.label);
+        const rowHit = g.row !== null && (contains(g.label) || contains(helpOf(g.row)));
         if (!rowHit && !g.blocks.some(blockMatches)) {
           if (g.row) hideEl(g.row);
           g.blocks.forEach(hideEl);

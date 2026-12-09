@@ -5,7 +5,7 @@
  * conditional formats and per-property expression bindings). DataSourcePanel
  * (the "Data" dock tab) lives in DataSourcePanel.tsx.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { formatLength } from "../../../utils/units";
@@ -25,6 +25,7 @@ import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
 import { BandConditions } from "./BandConditions";
+import { bandShows } from "./bandApplies";
 import type { PathWrite } from "../../../utils/pathWrite";
 import "./PropertyPanel.css";
 
@@ -64,11 +65,11 @@ export function PropertyPanel() {
 
   /** One undo snapshot per burst of element edits: a new selection or a 1s pause starts a new burst. */
   const lastElementEdit = useRef({ key: "", at: 0 });
-  const snapshotForElements = useCallback((ids: string[]) => {
+  const snapshotForElements = useCallback((ids: string[], discrete = false) => {
     const key = ids.join(",");
     const now = Date.now();
     const s = storeApi.getState();
-    if (key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
+    if (discrete || key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
     lastElementEdit.current = { key, at: now };
     return s;
   }, [storeApi]);
@@ -77,8 +78,17 @@ export function PropertyPanel() {
   }, [snapshotForElements]);
 
   /** Path-based multi-element write; shares the undo burst with editElement. */
-  const writeElements = useCallback((ids: string[], writes: PathWrite[]) => {
-    snapshotForElements(ids).updateElements(ids, writes);
+  const writeElements = useCallback((ids: string[], writes: PathWrite[], discrete = false) => {
+    snapshotForElements(ids, discrete).updateElements(ids, writes);
+  }, [snapshotForElements]);
+
+  /** Different writes per element, one undo step for the whole action. */
+  const writeElementGroups = useCallback((groups: { ids: string[]; writes: PathWrite[] }[], discrete = false) => {
+    if (groups.every((g) => g.writes.length === 0)) return;
+    const all: string[] = [];
+    groups.forEach((g) => g.ids.forEach((id) => all.push(id)));
+    const s = snapshotForElements(all, discrete);
+    groups.forEach((g) => { if (g.writes.length > 0) s.updateElements(g.ids, g.writes); });
   }, [snapshotForElements]);
 
   /** updateBand never records history; one undo step per burst of edits to the same fields. */
@@ -99,7 +109,10 @@ export function PropertyPanel() {
     [editBand],
   );
 
-  const selectedElement = selectedElementIds.length === 1 ? report.elements[selectedElementIds[0]] : null;
+  const selectedElements = useMemo(
+    () => selectedElementIds.map((id) => report.elements[id]).filter((e): e is ReportElement => !!e),
+    [selectedElementIds, report.elements],
+  );
   const currentBand =
     report.bands.find((b) => b.id === pickedBandId) ??
     report.bands.find((b) => b.elements.some((eid) => selectedElementIds.includes(eid)));
@@ -140,16 +153,16 @@ export function PropertyPanel() {
     }
   };
   const bandFlags = [
-    ["newPageBefore", t.props.newPageBefore],
-    ["newPageAfter", t.props.newPageAfter],
-    ["repeatOnEveryPage", t.props.repeatOnEveryPage],
+    ["newPageBefore", t.props.newPageBefore, t.props.helpBandNewPageBefore],
+    ["newPageAfter", t.props.newPageAfter, t.props.helpBandNewPageAfter],
+    ["repeatOnEveryPage", t.props.repeatOnEveryPage, t.props.helpBandRepeatOnEveryPage],
   ] as const;
 
   /** Object selector value: 'page', 'bands' or 'el:<id>'. */
   const objectValue =
     activeView === "page" ? "page"
     : activeView === "band" ? "bands"
-    : selectedElement ? `el:${selectedElement.id}`
+    : selectedElements.length === 1 ? `el:${selectedElements[0].id}`
     : "multi";
 
   const onObjectChange = (value: string) => {
@@ -225,8 +238,8 @@ export function PropertyPanel() {
         <div ref={contentRef} className="prop-content">
           {/* element view */}
           {activeView === "element" && (
-            selectedElement ? (
-              <ElementProperties element={selectedElement} onUpdate={editElement} onWrite={writeElements} />
+            selectedElements.length > 0 ? (
+              <ElementProperties elements={selectedElements} onUpdate={editElement} onWrite={writeElements} onWriteEach={writeElementGroups} />
             ) : (
               <div className="prop-empty">
                 <div className="prop-empty-icon">
@@ -242,7 +255,7 @@ export function PropertyPanel() {
           {/* band view */}
           {activeView === "band" && (
             <div className="prop-sections">
-              <PropSection title={t.props.bandManagement}>
+              <PropSection id="band:management" title={t.props.bandManagement}>
                 <div className="band-list">
                   {report.bands.map((b) => (
                     <div key={b.id} className={`band-item${b.id === currentBand?.id ? " active" : ""}`} style={b.type === "detail" ? { flexWrap: "wrap", rowGap: 6 } : undefined}>
@@ -282,31 +295,33 @@ export function PropertyPanel() {
               </PropSection>
 
               {currentBand && (
-                <PropSection title={t.props.currentBand}>
+                <PropSection id="band:current" title={t.props.currentBand}>
                   <ExprProvider target={currentBand} onUpdate={updateBandExpr}>
-                    <PropRow label={t.props.bandHeight} bind="height">
+                    <PropRow label={t.props.bandHeight} help={t.props.helpBandHeight} bind="height">
                       <LengthInput value={currentBand.height} onChange={(px) => patchBand({ height: px })} />
                     </PropRow>
-                    <PropRow label={t.props.bgColor} bind="backgroundColor">
+                    <PropRow label={t.props.bgColor} help={t.props.helpBandBackground} bind="backgroundColor">
                       <input type="color" className="prop-color" value={currentBand.backgroundColor}
                         onChange={(e) => patchBand({ backgroundColor: e.target.value })} />
                     </PropRow>
-                    <PropRow label={t.props.visible} bind="visible">
+                    <PropRow label={t.props.visible} help={t.props.helpBandVisible} bind="visible">
                       <PropSwitch checked={currentBand.visible} onChange={(v) => patchBand({ visible: v }, true)} />
                     </PropRow>
                   </ExprProvider>
-                  <PropRow label={t.props.groupExpression}>
-                    <input type="text" className="prop-input" value={currentBand.groupExpression || ""}
-                      placeholder={t.props.groupExpressionPlaceholder}
-                      onChange={(e) => patchBand({ groupExpression: e.target.value })} />
-                  </PropRow>
-                  {bandFlags.map(([key, label]) => (
-                    <PropRow key={key} label={label}>
+                  {bandShows("groupExpression", currentBand.type) && (
+                    <PropRow label={t.props.groupExpression} help={t.props.helpBandGroupExpression}>
+                      <input type="text" className="prop-input" value={currentBand.groupExpression || ""}
+                        placeholder={t.props.groupExpressionPlaceholder}
+                        onChange={(e) => patchBand({ groupExpression: e.target.value })} />
+                    </PropRow>
+                  )}
+                  {bandFlags.map(([key, label, help]) => (
+                    <PropRow key={key} label={label} help={help}>
                       <PropSwitch checked={currentBand[key] || false} onChange={(v) => bandFlag(key, v)} />
                     </PropRow>
                   ))}
-                  {currentBand.type === "data" && (
-                    <PropRow label={t.props.dataSource}>
+                  {bandShows("dataSourceId", currentBand.type) && (
+                    <PropRow label={t.props.dataSource} help={t.props.helpBandDataSource}>
                       <select className="prop-select" value={currentBand.dataSourceId || ""}
                         onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined }, true)}>
                         <option value="">{t.props.unbound}</option>
@@ -329,7 +344,7 @@ export function PropertyPanel() {
           {/* page view */}
           {activeView === "page" && (
             <div className="prop-sections">
-              <PropSection title={t.props.pageSettings}>
+              <PropSection id="page:settings" title={t.props.pageSettings}>
                 <PropRow label={t.props.orientation}>
                   <div className="prop-toggle-group">
                     <button className={`toggle-btn ${ps.width <= ps.height ? "active" : ""}`}
@@ -364,7 +379,7 @@ export function PropertyPanel() {
                   <span className="prop-unit">{rulerUnit}</span>
                 </PropRow>
               </PropSection>
-              <PropSection title={t.props.paperPresets}>
+              <PropSection id="page:presets" title={t.props.paperPresets}>
                 <div className="preset-grid">
                   {PAPER_PRESETS.map((preset, i) => (
                     <button key={i} className="preset-btn"
@@ -374,7 +389,7 @@ export function PropertyPanel() {
                   ))}
                 </div>
               </PropSection>
-              <PropSection title={t.props.overlay}>
+              <PropSection id="page:overlay" title={t.props.overlay}>
                 <PropRow label={t.props.overlayEnabled}>
                   <PropSwitch checked={overlay.enabled} onChange={(v) => updateOverlay({ enabled: v })} />
                 </PropRow>

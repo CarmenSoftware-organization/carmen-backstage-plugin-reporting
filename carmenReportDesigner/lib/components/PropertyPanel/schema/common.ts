@@ -30,5 +30,5 @@ export const commonCoverage: Coverage<BaseElement> = {
       { value: "whenOverlapped", label: "shiftWhenOverlapped" },
     ],
   }],
-  printOn: [{ key: "printOn", label: "printOn", help: "helpPrintOn", section: "behavior", editor: "bandTypes", optional: true }],
+  printOn: [{ key: "printOn", label: "printOn", help: "helpPrintOn", section: "behavior", editor: "bandTypes", optional: true, wide: true }],
 };

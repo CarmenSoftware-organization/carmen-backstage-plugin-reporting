@@ -9,6 +9,7 @@ import { useT } from "../../i18n";
 import type { Band } from "../../../types";
 import { PropRow } from "./PropRow";
 import { PropSwitch } from "./PropSwitch";
+import { bandShows } from "./bandApplies";
 import { TextEditorDialog } from "./TextEditorDialog";
 
 interface SortRow {
@@ -38,7 +39,8 @@ export function BandConditions({
   const patch = onPatch;
 
   const [editing, setEditing] = useState<ExprKey | null>(null);
-  const hasRows = band.type === "data"; // the engine sorts/filters only the data band (reportRenderer.ts sortAndFilterData callers)
+  const showFilter = bandShows("filterExpression", band.type);
+  const showSort = bandShows("sortExpressions", band.type);
 
   const source = band.dataSourceId
     ? sources.find((d) => d.id === band.dataSourceId)
@@ -71,8 +73,8 @@ export function BandConditions({
     commitRows(next);
   };
 
-  const exprRow = (key: ExprKey, label: string, placeholder: string) => (
-    <PropRow label={label}>
+  const exprRow = (key: ExprKey, label: string, placeholder: string, help: string) => (
+    <PropRow label={label} help={help}>
       <input type="text" className="prop-input" value={band[key] ?? ""} placeholder={placeholder}
         onChange={(e) => patch({ [key]: e.target.value || undefined })} />
       <button type="button" className="band-sort-btn" style={{ width: "auto", padding: "0 6px" }}
@@ -84,11 +86,11 @@ export function BandConditions({
 
   return (
     <>
-      {exprRow("printIf", t.props.printIf, t.props.printIfPlaceholder)}
-      {hasRows && exprRow("filterExpression", t.props.filter, t.props.filterPlaceholder)}
-      {hasRows && (
+      {exprRow("printIf", t.props.printIf, t.props.printIfPlaceholder, t.props.helpBandPrintIf)}
+      {showFilter && exprRow("filterExpression", t.props.filter, t.props.filterPlaceholder, t.props.helpBandFilter)}
+      {showSort && (
         <>
-          <PropRow label={t.props.sort}>
+          <PropRow label={t.props.sort} help={t.props.helpBandSort}>
             <button type="button" className="band-sort-btn" style={{ width: "auto", padding: "0 6px" }}
               onClick={() => setRows([...rows, { text: "", desc: false }])}>
               + {t.props.addSort}
@@ -121,19 +123,19 @@ export function BandConditions({
           </div>
         </>
       )}
-      <PropRow label={t.props.keepTogether}>
+      <PropRow label={t.props.keepTogether} help={t.props.helpBandKeepTogether}>
         <PropSwitch checked={band.keepTogether || false} onChange={(v) => patch({ keepTogether: v }, true)} />
       </PropRow>
-      <PropRow label={t.props.canShrink}>
+      <PropRow label={t.props.canShrink} help={t.props.helpBandCanShrink}>
         <PropSwitch checked={band.canShrink === true} onChange={(v) => patch({ canShrink: v ? true : undefined }, true)} />
       </PropRow>
-      {band.type === "reportFooter" && (
-        <PropRow label={t.props.printOnBottom}>
+      {bandShows("printOnBottom", band.type) && (
+        <PropRow label={t.props.printOnBottom} help={t.props.helpBandPrintOnBottom}>
           <PropSwitch checked={band.printOnBottom === true} onChange={(v) => patch({ printOnBottom: v ? true : undefined }, true)} />
         </PropRow>
       )}
-      {band.type === "groupHeader" && (
-        <PropRow label={t.props.keepGroupTogether}>
+      {bandShows("keepGroupTogether", band.type) && (
+        <PropRow label={t.props.keepGroupTogether} help={t.props.helpBandKeepGroupTogether}>
           <PropSwitch checked={band.keepGroupTogether === true} onChange={(v) => patch({ keepGroupTogether: v ? true : undefined }, true)} />
         </PropRow>
       )}

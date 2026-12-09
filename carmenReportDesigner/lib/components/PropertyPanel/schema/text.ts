@@ -6,7 +6,7 @@ type T = Omit<TextElement, keyof BaseElement>;
 export const textCoverage: Coverage<T> = {
   dataField: { notInPanel: "deprecated, folded into content on load" },
   expression: { notInPanel: "deprecated, folded into content on load" },
-  content: [{ key: "content", label: "text", help: "helpContent", section: "text", editor: "textarea" }],
+  content: [{ key: "content", label: "text", help: "helpContent", section: "text", editor: "textarea", wide: true }],
   font: [
     { key: "font.family", label: "font", help: "helpFontFamily", section: "font", editor: "fontFamily", bind: true },
     { key: "font.size", label: "size", help: "helpFontSize", section: "font", editor: "number", unit: "pt", min: 1, bind: true },
@@ -45,6 +45,6 @@ export const textCoverage: Coverage<T> = {
     key: "hideZeros", label: "hideZeros", help: "helpHideZeros", section: "text",
     editor: "switch", optional: true, default: false,
   }],
-  borders: [{ key: "borders", label: "border", help: "helpBorders", section: "border", editor: "borders" }],
-  padding: [{ key: "padding", label: "padding", help: "helpPadding", section: "padding", editor: "padding", unit: "px", min: 0 }],
+  borders: [{ key: "borders", label: "border", help: "helpBorders", section: "border", editor: "borders", wide: true }],
+  padding: [{ key: "padding", label: "padding", help: "helpPadding", section: "padding", editor: "padding", unit: "px", min: 0, wide: true }],
 };
