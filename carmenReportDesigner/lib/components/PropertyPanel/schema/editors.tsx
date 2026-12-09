@@ -102,8 +102,6 @@ function Editor<T>({
   const [dialogOpen, setDialogOpen] = useState(false);
   const shown = mixed ? undefined : def.optional && value === undefined ? def.default : value;
   const dash = mixed ? "—" : undefined;
-  /** Mixed state of a sub-path across the selected elements. */
-  const mixedAt = (path: string) => (ctx.elements ? valueOf(ctx.elements, path).mixed : false);
   // optional: picking the default removes the key again.
   // An optional text/field cleared to "" is stored absent (never as an empty string).
   const write: EditorWrite = (v, path) =>
@@ -137,9 +135,11 @@ function Editor<T>({
         <>
           <textarea className="prop-textarea" rows={3} value={String(shown ?? "")} placeholder={dash ?? "{fieldName}"}
             onChange={(e) => write(e.target.value)} />
-          <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
-            onClick={() => setDialogOpen(true)}>…</button>
-          {dialogOpen && (
+          {!mixed && (
+            <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
+              onClick={() => setDialogOpen(true)}>…</button>
+          )}
+          {dialogOpen && !mixed && (
             <TextEditorDialog open onOpenChange={setDialogOpen} value={String(shown ?? "")}
               onSave={(v) => write(v)} />
           )}
@@ -248,7 +248,9 @@ function Editor<T>({
       );
     }
     case "padding": {
-      const pad = (shown && typeof shown === "object" ? shown : {}) as Record<string, unknown>;
+      const own = (shown && typeof shown === "object" ? shown : {}) as Record<string, unknown>;
+      // Several elements: read each side across the selection (the whole object differs if any side does).
+      const sideVal = (s: string) => (ctx.elements ? valueOf(ctx.elements, `${def.key}.${s}`) : { value: own[s], mixed: false });
       const side = (s: (typeof PADDING_SIDES)[number]) => ({
         top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
       })[s];
@@ -258,7 +260,7 @@ function Editor<T>({
           {(["top", "right", "bottom", "left"] as const).map((s) => (
             <label key={s} className="prop-pad-cell">
               <span className="prop-unit">{side(s)}</span>
-              <LengthInput value={Number(pad[s] ?? 0)} mixed={mixedAt(`${def.key}.${s}`)} onChange={(px) => onWrite(clamp(px), `${def.key}.${s}`)} />
+              <LengthInput value={Number(sideVal(s).value ?? 0)} mixed={sideVal(s).mixed} onChange={(px) => onWrite(clamp(px), `${def.key}.${s}`)} />
               <UnitSuffix unit="ruler" />
             </label>
           ))}

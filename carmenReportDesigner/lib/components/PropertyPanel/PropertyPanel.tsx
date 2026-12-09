@@ -83,6 +83,7 @@ export function PropertyPanel() {
 
   /** Different writes per element, one undo step for the whole action. */
   const writeElementGroups = useCallback((groups: { ids: string[]; writes: PathWrite[] }[]) => {
+    if (groups.every((g) => g.writes.length === 0)) return;
     const all: string[] = [];
     groups.forEach((g) => g.ids.forEach((id) => all.push(id)));
     const s = snapshotForElements(all);
