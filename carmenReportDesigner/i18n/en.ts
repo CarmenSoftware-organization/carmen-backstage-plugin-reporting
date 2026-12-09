@@ -457,7 +457,7 @@ export const en = {
     helpBandHeight: "Band height. Grows to fit its elements when they overflow.",
     helpBandBackground: "Fill colour behind the whole band.",
     helpBandVisible: "Hidden bands are not printed. Bind an expression to show them conditionally.",
-    helpBandGroupExpression: "Rows with the same value for this expression are grouped under one header.",
+    helpBandGroupExpression: "Rows with the same value for this expression form one group. The group header and footer must use the same expression.",
     helpBandDataSource: "Which data source this band repeats once per row. Unbound uses the main source.",
     helpBandNewPageBefore: "Start a new page before printing this band.",
     helpBandNewPageAfter: "Start a new page after printing this band.",

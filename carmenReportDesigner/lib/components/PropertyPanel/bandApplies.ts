@@ -5,7 +5,7 @@ export const BAND_PROP_APPLIES: Record<
   "groupExpression" | "dataSourceId" | "filterExpression" | "sortExpressions" | "printOnBottom" | "keepGroupTogether",
   BandType[]
 > = {
-  groupExpression: ["groupHeader"],
+  groupExpression: ["groupHeader", "groupFooter"], // the engine pairs a footer with its group level (reportRenderer.ts levelIn)
   // The engine sorts/filters/binds only the data band (reportRenderer.ts sortAndFilterData callers).
   dataSourceId: ["data"],
   filterExpression: ["data"],
