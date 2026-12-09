@@ -514,6 +514,7 @@ export const th: Dict = {
     chartRemoveSeries: "ลบชุดข้อมูล",
     chartFixedCategories: "หมวดหมู่ (คั่นด้วยจุลภาค)",
     chartFixedData: "ค่า (คั่นด้วยจุลภาค)",
+    chartNotANumber: (values: string) => `ไม่ใช่ตัวเลข: ${values}`,
     aggSum: "ผลรวม",
     aggCount: "จำนวน",
     aggAvg: "ค่าเฉลี่ย",

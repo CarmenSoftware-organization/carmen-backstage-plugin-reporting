@@ -529,6 +529,7 @@ export const en = {
     chartRemoveSeries: "Remove series",
     chartFixedCategories: "Categories (comma-separated)",
     chartFixedData: "Values (comma-separated)",
+    chartNotANumber: (values: string) => `Not a number: ${values}`,
     aggSum: "Sum",
     aggCount: "Count",
     aggAvg: "Average",
