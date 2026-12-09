@@ -25,6 +25,7 @@ import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
 import { BandConditions } from "./BandConditions";
+import { bandShows } from "./bandApplies";
 import type { PathWrite } from "../../../utils/pathWrite";
 import "./PropertyPanel.css";
 
@@ -152,9 +153,9 @@ export function PropertyPanel() {
     }
   };
   const bandFlags = [
-    ["newPageBefore", t.props.newPageBefore],
-    ["newPageAfter", t.props.newPageAfter],
-    ["repeatOnEveryPage", t.props.repeatOnEveryPage],
+    ["newPageBefore", t.props.newPageBefore, t.props.helpBandNewPageBefore],
+    ["newPageAfter", t.props.newPageAfter, t.props.helpBandNewPageAfter],
+    ["repeatOnEveryPage", t.props.repeatOnEveryPage, t.props.helpBandRepeatOnEveryPage],
   ] as const;
 
   /** Object selector value: 'page', 'bands' or 'el:<id>'. */
@@ -296,29 +297,31 @@ export function PropertyPanel() {
               {currentBand && (
                 <PropSection title={t.props.currentBand}>
                   <ExprProvider target={currentBand} onUpdate={updateBandExpr}>
-                    <PropRow label={t.props.bandHeight} bind="height">
+                    <PropRow label={t.props.bandHeight} help={t.props.helpBandHeight} bind="height">
                       <LengthInput value={currentBand.height} onChange={(px) => patchBand({ height: px })} />
                     </PropRow>
-                    <PropRow label={t.props.bgColor} bind="backgroundColor">
+                    <PropRow label={t.props.bgColor} help={t.props.helpBandBackground} bind="backgroundColor">
                       <input type="color" className="prop-color" value={currentBand.backgroundColor}
                         onChange={(e) => patchBand({ backgroundColor: e.target.value })} />
                     </PropRow>
-                    <PropRow label={t.props.visible} bind="visible">
+                    <PropRow label={t.props.visible} help={t.props.helpBandVisible} bind="visible">
                       <PropSwitch checked={currentBand.visible} onChange={(v) => patchBand({ visible: v }, true)} />
                     </PropRow>
                   </ExprProvider>
-                  <PropRow label={t.props.groupExpression}>
-                    <input type="text" className="prop-input" value={currentBand.groupExpression || ""}
-                      placeholder={t.props.groupExpressionPlaceholder}
-                      onChange={(e) => patchBand({ groupExpression: e.target.value })} />
-                  </PropRow>
-                  {bandFlags.map(([key, label]) => (
-                    <PropRow key={key} label={label}>
+                  {bandShows("groupExpression", currentBand.type) && (
+                    <PropRow label={t.props.groupExpression} help={t.props.helpBandGroupExpression}>
+                      <input type="text" className="prop-input" value={currentBand.groupExpression || ""}
+                        placeholder={t.props.groupExpressionPlaceholder}
+                        onChange={(e) => patchBand({ groupExpression: e.target.value })} />
+                    </PropRow>
+                  )}
+                  {bandFlags.map(([key, label, help]) => (
+                    <PropRow key={key} label={label} help={help}>
                       <PropSwitch checked={currentBand[key] || false} onChange={(v) => bandFlag(key, v)} />
                     </PropRow>
                   ))}
-                  {currentBand.type === "data" && (
-                    <PropRow label={t.props.dataSource}>
+                  {bandShows("dataSourceId", currentBand.type) && (
+                    <PropRow label={t.props.dataSource} help={t.props.helpBandDataSource}>
                       <select className="prop-select" value={currentBand.dataSourceId || ""}
                         onChange={(e) => patchBand({ dataSourceId: e.target.value || undefined }, true)}>
                         <option value="">{t.props.unbound}</option>
