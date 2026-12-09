@@ -25,6 +25,7 @@ import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
 import { BandConditions } from "./BandConditions";
+import type { PathWrite } from "../../../utils/pathWrite";
 import "./PropertyPanel.css";
 
 /** Band kinds offered in the "add band" dropdown, in display order. */
@@ -61,16 +62,24 @@ export function PropertyPanel() {
   }, [selectionKey]);
   const activeView = view === "element" && selectedElementIds.length === 0 ? "page" : view;
 
-  /** One undo snapshot per edit sequence, not one per keystroke. */
-  const snapshotTaken = useRef(false);
-  const editElement = useCallback((id: string, updates: Partial<ReportElement>) => {
+  /** One undo snapshot per burst of element edits: a new selection or a 1s pause starts a new burst. */
+  const lastElementEdit = useRef({ key: "", at: 0 });
+  const snapshotForElements = useCallback((ids: string[]) => {
+    const key = ids.join(",");
+    const now = Date.now();
     const s = storeApi.getState();
-    if (!snapshotTaken.current) {
-      s.pushHistory();
-      snapshotTaken.current = true;
-    }
-    s.updateElement(id, updates);
+    if (key !== lastElementEdit.current.key || now - lastElementEdit.current.at >= 1000) s.pushHistory();
+    lastElementEdit.current = { key, at: now };
+    return s;
   }, [storeApi]);
+  const editElement = useCallback((id: string, updates: Partial<ReportElement>) => {
+    snapshotForElements([id]).updateElement(id, updates);
+  }, [snapshotForElements]);
+
+  /** Path-based multi-element write; shares the undo burst with editElement. */
+  const writeElements = useCallback((ids: string[], writes: PathWrite[]) => {
+    snapshotForElements(ids).updateElements(ids, writes);
+  }, [snapshotForElements]);
 
   /** updateBand never records history; one undo step per burst of edits to the same fields. */
   const lastBandEdit = useRef({ key: "", at: 0 });
@@ -217,7 +226,7 @@ export function PropertyPanel() {
           {/* element view */}
           {activeView === "element" && (
             selectedElement ? (
-              <ElementProperties element={selectedElement} onUpdate={editElement} />
+              <ElementProperties element={selectedElement} onUpdate={editElement} onWrite={writeElements} />
             ) : (
               <div className="prop-empty">
                 <div className="prop-empty-icon">

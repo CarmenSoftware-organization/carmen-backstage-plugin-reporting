@@ -14,6 +14,7 @@
  */
 
 import { getT } from "../i18n/locale";
+import { setPath, type PathWrite } from "../utils/pathWrite";
 import type {
   Report,
   Band,
@@ -250,6 +251,8 @@ export interface DesignerState {
   renamePage: (id: string, name: string) => void;
   addElement: (element: ReportElement, bandId: string) => void;
   updateElement: (id: string, updates: Partial<ReportElement>) => void;
+  /** Apply path writes to every listed element in one update. Not undoable by itself. */
+  updateElements: (ids: string[], writes: PathWrite[]) => void;
   deleteElement: (id: string) => void;
   /** Delete every selected element as ONE undo step. */
   deleteSelected: () => void;
@@ -561,6 +564,25 @@ export const createState = (set: SetFn, get: GetFn): DesignerState => ({
         [id]: { ...existing, ...updates } as ReportElement,
       };
       return { report: { ...state.report, elements, bands: growBands(state.report.bands, elements, [id]) } };
+    }),
+
+  /** Apply path writes to many elements in one set; grows bands once. Not undoable by itself. */
+  updateElements: (ids, writes) =>
+    set((state) => {
+      const elements = { ...state.report.elements };
+      const touched: string[] = [];
+      ids.forEach((id) => {
+        const existing = elements[id];
+        if (!existing) return;
+        let next = existing as ReportElement;
+        writes.forEach((w) => {
+          next = setPath(next, w.path, w.value);
+        });
+        elements[id] = next;
+        touched.push(id);
+      });
+      if (touched.length === 0) return state;
+      return { report: { ...state.report, elements, bands: growBands(state.report.bands, elements, touched) } };
     }),
 
   /** Delete an element (undoable) and shrink its band to fit what is left. */

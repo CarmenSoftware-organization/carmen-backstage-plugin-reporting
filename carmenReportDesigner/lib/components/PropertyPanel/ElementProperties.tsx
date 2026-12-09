@@ -1,58 +1,40 @@
 /** Property grid body for one selected element. */
-import type { ComponentType } from "react";
-import type { BorderStyle, Borders, ReportElement, ShiftMode } from "../../../types";
+import { useMemo, type ComponentType } from "react";
+import type { Borders, ReportElement } from "../../../types";
 import { BorderEdit } from "./BorderEdit";
-import { useDesignerStore } from "../../store";
+import { bordersWrites, type BorderChange } from "./schema/borders";
+import { setPath, type PathWrite } from "../../../utils/pathWrite";
 import { useT } from "../../i18n";
-import { LengthInput } from "./LengthInput";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
-import { PropSwitch } from "./PropSwitch";
 import { ExprProvider } from "./ExprProvider";
-import { TextProperties } from "./TextProperties";
-import { RectangleProperties } from "./RectangleProperties";
-import { LineProperties } from "./LineProperties";
-import { ImageProperties } from "./ImageProperties";
-import { BarcodeProperties } from "./BarcodeProperties";
-import { QRCodeProperties } from "./QRCodeProperties";
+import { SchemaSections } from "./schema/SchemaSections";
+import { schemaFor } from "./schema";
 import { ChartProperties } from "./ChartProperties";
 import { TableProperties } from "./TableProperties";
-import { CrossTabProperties } from "./CrossTabProperties";
 import { SubreportProperties } from "./SubreportProperties";
 
 export interface ElementPropertiesProps {
   element: ReportElement;
   onUpdate: (id: string, updates: Partial<ReportElement>) => void;
+  onWrite: (ids: string[], writes: PathWrite[]) => void;
 }
 
- 
+/** Bespoke sections for what the schema cannot express (series, table grid, report picker). */
 const typeEditors: Record<string, ComponentType<any>> = {
-  text: TextProperties,
-  rectangle: RectangleProperties,
-  line: LineProperties,
-  image: ImageProperties,
-  barcode: BarcodeProperties,
-  qrcode: QRCodeProperties,
   chart: ChartProperties,
   table: TableProperties,
-  crosstab: CrossTabProperties,
   subreport: SubreportProperties,
 };
 
 const formatItemStyle = { background: "var(--c-bg-sunken)", border: "1px solid var(--c-line)", borderRadius: 4, padding: 6, marginBottom: 4 };
 const deleteBtnStyle = { fontSize: 10, padding: "2px 8px", color: "var(--c-danger)" };
 
-export function ElementProperties({ element, onUpdate }: ElementPropertiesProps) {
+export function ElementProperties({ element, onUpdate, onWrite }: ElementPropertiesProps) {
   const t = useT();
-  const rulerUnit = useDesignerStore((s) => s.rulerUnit);
 
   const typeLabel = (type: string) => (t.elementTypes as Record<string, string>)[type] || type;
   const edit = (updates: Partial<ReportElement>) => onUpdate(element.id, updates);
-
-  const geometry: { key: "x" | "y" | "width" | "height"; label: string }[] = [
-    { key: "x", label: "X" }, { key: "y", label: "Y" },
-    { key: "width", label: t.props.width }, { key: "height", label: t.props.height },
-  ];
 
   const formats = element.conditionalFormats || [];
   const patchFormat = (idx: number, patch: Record<string, unknown>) => {
@@ -62,14 +44,12 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
   };
 
   /** One edge of a format's borders: "none" removes the edge so the element's own one shows. */
-  const patchFormatBorder = (idx: number, side: keyof Borders, style: BorderStyle | null, color?: string) => {
-    const borders: Borders = { ...(formats[idx].borders ?? {}) };
-    if (style === "none") delete borders[side];
-    else {
-      const prev = borders[side];
-      borders[side] = { style: style ?? prev?.style ?? "solid", width: prev?.width ?? 1, color: color ?? prev?.color ?? "#000000" };
-    }
-    patchFormat(idx, { borders: Object.keys(borders).length > 0 ? borders : undefined });
+  const patchFormatBorder = (idx: number, side: keyof Borders, change: BorderChange) => {
+    const writes = bordersWrites(formats[idx].borders, side, change);
+    if (writes.length === 0) return;
+    let next = { borders: formats[idx].borders } as { borders?: Borders };
+    writes.forEach((w) => { next = setPath(next, w.path, w.value); });
+    patchFormat(idx, { borders: next.borders && Object.keys(next.borders).length > 0 ? next.borders : undefined });
   };
   const sideLabel: Record<keyof Borders, string> = {
     top: t.props.top, right: t.props.right, bottom: t.props.bottom, left: t.props.left,
@@ -79,48 +59,20 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
   const formatsCanBorder = element.type === "text" || element.type === "rectangle";
 
   const Editor = typeEditors[element.type];
+  const defs = useMemo(() => schemaFor(element.type), [element.type]);
 
   return (
     <ExprProvider target={element} onUpdate={onUpdate}>
       <div className="prop-sections">
-        <PropSection title={t.props.basic}>
-          <PropRow label={t.props.name}>
-            <input type="text" className="prop-input" value={element.name} onChange={(e) => edit({ name: e.target.value })} />
-          </PropRow>
-          <PropRow label={t.props.type}>
-            <span className="prop-type-badge">{typeLabel(element.type)}</span>
-          </PropRow>
-          {/* Geometry can follow the data row as well (e.g. indent by level). */}
-          {geometry.map((g) => (
-            <PropRow key={g.key} label={g.label} bind={g.key}>
-              <LengthInput value={element[g.key]} onChange={(px) => edit({ [g.key]: px })} />
-              <span className="prop-unit">{rulerUnit}</span>
+        <div className="prop-section">
+          <div className="prop-section-body">
+            <PropRow label={t.props.type}>
+              <span className="prop-type-badge">{typeLabel(element.type)}</span>
             </PropRow>
-          ))}
-          <PropRow label={t.props.rotation} bind="rotation">
-            <input type="number" className="prop-input-sm" value={element.rotation}
-              onChange={(e) => edit({ rotation: Number(e.target.value) })} />
-            <span className="prop-unit">°</span>
-          </PropRow>
-          <PropRow label={t.props.visible} bind="visible">
-            <PropSwitch checked={element.visible} onChange={(v) => edit({ visible: v })} />
-          </PropRow>
-          <PropRow label={t.props.locked}>
-            <PropSwitch checked={element.locked} onChange={(v) => edit({ locked: v })} />
-          </PropRow>
-          <PropRow label={t.props.growToBottom}>
-            <PropSwitch checked={element.growToBottom === true} onChange={(v) => edit({ growToBottom: v ? true : undefined })} />
-          </PropRow>
-          {/* FastReport ShiftMode: what this element does when an element above it in the band grows */}
-          <PropRow label={t.props.shiftMode}>
-            <select className="prop-select" value={element.shiftMode ?? "always"}
-              onChange={(e) => edit({ shiftMode: e.target.value === "always" ? undefined : (e.target.value as ShiftMode) })}>
-              <option value="always">{t.props.shiftAlways}</option>
-              <option value="never">{t.props.shiftNever}</option>
-              <option value="whenOverlapped">{t.props.shiftWhenOverlapped}</option>
-            </select>
-          </PropRow>
-        </PropSection>
+          </div>
+        </div>
+
+        <SchemaSections element={element} defs={defs} onWrite={(writes) => onWrite([element.id], writes)} />
 
         {Editor && <Editor element={element} onUpdate={onUpdate} />}
 
@@ -145,8 +97,10 @@ export function ElementProperties({ element, onUpdate }: ElementPropertiesProps)
                   <BorderEdit
                     borderStyle={cf.borders?.[side]?.style}
                     color={cf.borders?.[side]?.color}
-                    onStyle={(st) => patchFormatBorder(idx, side, st)}
-                    onColor={(c) => patchFormatBorder(idx, side, null, c)}
+                    width={cf.borders?.[side]?.width}
+                    onStyle={(st) => patchFormatBorder(idx, side, { style: st })}
+                    onWidth={(w) => patchFormatBorder(idx, side, { width: w })}
+                    onColor={(c) => patchFormatBorder(idx, side, { color: c })}
                   />
                 </PropRow>
               ))}

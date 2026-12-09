@@ -127,8 +127,8 @@ export function SubreportProperties({ element, onUpdate }: SubreportPropertiesPr
             </span>
           )}
         </PropRow>
-        <PropRow label={t.props.masterField}>{fieldSelect(element.masterField, masterFields, "masterField")}</PropRow>
-        <PropRow label={t.props.childField}>{fieldSelect(element.childField, childFields, "childField")}</PropRow>
+        <PropRow label={t.props.masterField} help={t.props.helpMasterField}>{fieldSelect(element.masterField, masterFields, "masterField")}</PropRow>
+        <PropRow label={t.props.childField} help={t.props.helpChildField}>{fieldSelect(element.childField, childFields, "childField")}</PropRow>
         {missing && <div role="alert" style={alertStyle}>{t.props.subreportNeedFields}</div>}
       </PropSection>
       <ParamRows key={element.id} element={element} onUpdate={onUpdate} />

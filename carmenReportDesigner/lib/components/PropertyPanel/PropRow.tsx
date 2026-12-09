@@ -8,11 +8,13 @@ import { ExprContext, ExprPrefixContext } from "./exprContext";
 
 export interface PropRowProps {
   label: string;
+  /** Longer explanation, shown as a tooltip on the label. */
+  help?: string;
   bind?: string;
   children?: ReactNode;
 }
 
-export function PropRow({ label, bind, children }: PropRowProps) {
+export function PropRow({ label, help, bind, children }: PropRowProps) {
   const t = useT();
   const ctx = useContext(ExprContext);
   const prefix = useContext(ExprPrefixContext);
@@ -38,7 +40,7 @@ export function PropRow({ label, bind, children }: PropRowProps) {
   return (
     <>
       <div className={`prop-row${expr ? " is-bound" : ""}`}>
-        <label className="prop-label">{label}</label>
+        <label className="prop-label" title={help}>{label}</label>
         <div className="prop-value">{children}</div>
         {bindable && (
           <button
