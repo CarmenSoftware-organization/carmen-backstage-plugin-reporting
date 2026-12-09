@@ -25,6 +25,7 @@ import { ElementProperties } from "./ElementProperties";
 import { ForceOpenContext } from "./exprContext";
 import { DetailBandBinding } from "./DetailBandBinding";
 import { BandConditions } from "./BandConditions";
+import type { PathWrite } from "../../../utils/pathWrite";
 import "./PropertyPanel.css";
 
 /** Band kinds offered in the "add band" dropdown, in display order. */
@@ -70,6 +71,16 @@ export function PropertyPanel() {
       snapshotTaken.current = true;
     }
     s.updateElement(id, updates);
+  }, [storeApi]);
+
+  /** Path-based multi-element write; shares the undo snapshot with editElement. */
+  const writeElements = useCallback((ids: string[], writes: PathWrite[]) => {
+    const s = storeApi.getState();
+    if (!snapshotTaken.current) {
+      s.pushHistory();
+      snapshotTaken.current = true;
+    }
+    s.updateElements(ids, writes);
   }, [storeApi]);
 
   /** updateBand never records history; one undo step per burst of edits to the same fields. */
