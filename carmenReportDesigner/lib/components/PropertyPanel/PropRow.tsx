@@ -19,6 +19,7 @@ export interface PropRowProps {
 export function PropRow({ label, help, bind, wide, children }: PropRowProps) {
   const t = useT();
   const helpId = useId();
+  const labelId = useId();
   const ctx = useContext(ExprContext);
   const prefix = useContext(ExprPrefixContext);
   const path = bind ? prefix + bind : undefined;
@@ -42,9 +43,9 @@ export function PropRow({ label, help, bind, wide, children }: PropRowProps) {
 
   return (
     <>
-      <div className={`prop-row${expr ? " is-bound" : ""}${wide ? " is-wide" : ""}`}>
-        <label className="prop-label" title={help}>{label}</label>
-        <div className="prop-value" aria-describedby={help ? helpId : undefined}>{children}</div>
+      <div className={`prop-row${expr ? " is-bound" : ""}${wide ? " is-wide" : ""}${bindable ? "" : " no-bind"}`}>
+        <label id={labelId} className="prop-label" title={help}>{label}</label>
+        <div className="prop-value" role="group" aria-labelledby={labelId} aria-describedby={help ? helpId : undefined}>{children}</div>
         {help && <span id={helpId} className="prop-sr-only">{help}</span>}
         {bindable && (
           <button

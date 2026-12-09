@@ -122,6 +122,8 @@
     > .prop-label { grid-column: 1 / -1; }
     > .prop-value { grid-column: 1; }
     > .prop-expr-btn { grid-column: 2; }
+    /* no ƒ button: do not reserve its gutter */
+    &.no-bind > .prop-value { grid-column: 1 / -1; }
   }
 
   /* Narrow panel: every row stacks like a wide one. */
@@ -135,6 +137,7 @@
       > .prop-label { grid-column: 1 / -1; }
       > .prop-value { grid-column: 1; }
       > .prop-expr-btn { grid-column: 2; }
+      &.no-bind > .prop-value { grid-column: 1 / -1; }
     }
   }
 
@@ -188,9 +191,9 @@
   }
 
   .prop-input-sm {
+    flex: 1 1 0;
     width: 100%;
     min-width: 0;
-    max-width: 110px;
     height: 22px;
     padding: 0 6px;
     background: var(--c-bg-sunken);
@@ -653,14 +656,14 @@
     flex: 1;
     min-width: 0;
 
-    .prop-select-sm { flex: 1 1 72px; }
+    .prop-select-sm { flex: 1 1 64px; min-width: 64px; }
     .prop-input-sm { flex: 0 0 48px; width: 48px; }
   }
 
   .prop-border-list { display: flex; flex-direction: column; gap: 3px; width: 100%; }
   .prop-border-side {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-columns: 32px minmax(0, 1fr);
     align-items: center;
     column-gap: 4px;
   }
