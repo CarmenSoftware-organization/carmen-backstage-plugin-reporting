@@ -5,7 +5,7 @@
  * those sources and nothing talks to the backend.
  */
 import { toast } from "sonner";
-import { useCallback, useMemo, useState, type DragEvent } from "react";
+import { useCallback, useMemo, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { testConnection, discoverFields } from "../../../services/api";
 import { useT } from "../../i18n";
@@ -28,6 +28,7 @@ const resultStyle = (ok: boolean) => ({
   background: ok ? "var(--c-success-bg)" : "var(--c-danger-bg)",
   color: ok ? "var(--c-success-text)" : "var(--c-danger-text)",
 });
+const errLine = { fontSize: 10, color: "var(--c-danger-text)", margin: "-2px 0 4px" };
 const rowStyle = { display: "flex", gap: 4 };
 const flex1 = { flex: 1 };
 const hostBtnStyle = { display: "block", width: "100%", textAlign: "left" as const, marginBottom: 4 };
@@ -189,14 +190,105 @@ export function DataSourcePanel() {
     </button>
   );
 
+  // Inline edit of an existing source: one at a time, draft held here until Save.
+  type EditDraft = { name: string; url: string; method: "GET" | "POST"; connStr: string; sql: string };
+  const [editId, setEditId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<EditDraft>({ name: "", url: "", method: "GET", connStr: "", sql: "" });
+  const [nameErr, setNameErr] = useState(false);
+  const patchDraft = (p: Partial<EditDraft>) => setDraft((d) => ({ ...d, ...p }));
+  const canEdit = (ds: (typeof allSources)[number]) => ds.type === "json" || ds.type === "api" || ds.type === "database";
+  const startEdit = (ds: (typeof allSources)[number]) => {
+    setDraft({
+      name: ds.name, url: ds.url ?? "", method: ds.method === "POST" ? "POST" : "GET",
+      connStr: ds.connectionString ?? "", sql: ds.query ?? "",
+    });
+    setNameErr(false);
+    setEditId(ds.id);
+  };
+  const cancelEdit = () => { setEditId(null); setNameErr(false); };
+  const saveEdit = async (ds: (typeof allSources)[number]) => {
+    const nm = draft.name.trim();
+    if (!nm) { setNameErr(true); return; }
+    const diff: Record<string, unknown> = {};
+    if (nm !== ds.name) diff.name = nm;
+    let rediscover = false;
+    if (ds.type === "api") {
+      if (draft.url !== (ds.url ?? "")) { diff.url = draft.url; rediscover = true; }
+      if (draft.method !== (ds.method === "POST" ? "POST" : "GET")) { diff.method = draft.method; rediscover = true; }
+    } else if (ds.type === "database") {
+      if (draft.connStr !== (ds.connectionString ?? "")) { diff.connectionString = draft.connStr; rediscover = true; }
+      if (draft.sql !== (ds.query ?? "")) { diff.query = draft.sql; rediscover = true; }
+    }
+    setEditId(null);
+    setNameErr(false);
+    if (Object.keys(diff).length === 0) return;
+    const s = storeApi.getState();
+    s.pushHistory(); // updateDataSource pushes none: one undo step per save
+    s.updateDataSource(ds.id, diff);
+    if (!rediscover) return;
+    if (ds.type === "api" && draft.url.trim()) {
+      await fillFromBackend(ds.id, { type: "api", url: draft.url, method: draft.method });
+    } else if (ds.type === "database" && draft.connStr.trim() && draft.sql.trim()) {
+      await fillFromBackend(ds.id, { type: "database", connectionString: draft.connStr, query: draft.sql });
+    }
+  };
+  const editKeys = (ds: (typeof allSources)[number]) => (e: KeyboardEvent) => {
+    if (e.key === "Escape") { e.stopPropagation(); cancelEdit(); }
+    else if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); void saveEdit(ds); }
+  };
+
+  const renderEditForm = (ds: (typeof allSources)[number]) => (
+    <div key={ds.id} className="data-source-item" onKeyDown={editKeys(ds)}>
+      <PropRow label={t.props.name}>
+        <input type="text" className="prop-input" autoFocus value={draft.name} placeholder={t.props.dsNamePlaceholder}
+          aria-invalid={nameErr} onChange={(e) => { patchDraft({ name: e.target.value }); setNameErr(false); }} />
+      </PropRow>
+      {nameErr && <div style={errLine} role="alert">{t.props.dsNameRequired}</div>}
+      {ds.type === "api" && (
+        <>
+          <PropRow label="URL">
+            <input type="text" className="prop-input" value={draft.url} onChange={(e) => patchDraft({ url: e.target.value })} />
+          </PropRow>
+          <PropRow label={t.props.method}>
+            <div className="prop-toggle-group">
+              <button className={`toggle-btn ${draft.method === "GET" ? "active" : ""}`} onClick={() => patchDraft({ method: "GET" })}>GET</button>
+              <button className={`toggle-btn ${draft.method === "POST" ? "active" : ""}`} onClick={() => patchDraft({ method: "POST" })}>POST</button>
+            </div>
+          </PropRow>
+        </>
+      )}
+      {ds.type === "database" && (
+        <>
+          <PropRow label={t.props.connectionString}>
+            <input type="text" className="prop-input" value={draft.connStr} onChange={(e) => patchDraft({ connStr: e.target.value })} />
+          </PropRow>
+          <PropRow label={t.props.sqlQuery}>
+            <textarea className="prop-textarea" rows={3} value={draft.sql} onChange={(e) => patchDraft({ sql: e.target.value })} />
+          </PropRow>
+        </>
+      )}
+      <div style={rowStyle}>
+        <button className="prop-btn primary" style={flex1} onClick={() => void saveEdit(ds)}>{t.props.save}</button>
+        <button className="prop-btn" style={flex1} onClick={cancelEdit}>{t.props.cancel}</button>
+      </div>
+    </div>
+  );
+
   const kindLabel = (k: SourceKind) => (k === "json" ? "JSON" : k === "api" ? "API" : t.props.database);
 
-  const renderSource = (ds: (typeof allSources)[number], isMain = false) => (
+  const renderSource = (ds: (typeof allSources)[number], isMain = false) =>
+    editId === ds.id && canEdit(ds) ? renderEditForm(ds) : (
       <div key={ds.id} className="data-source-item">
         <div className="ds-header">
           <span className="ds-name">{ds.name}</span>
           <span className="ds-type-badge">{ds.type === "host" ? t.props.host : ds.type}</span>
           {previewBtn(ds.name, { kind: "source", id: ds.id })}
+          {canEdit(ds) && (
+            <button type="button" className="ds-preview-btn" style={{ marginLeft: 0 }} aria-label={`${t.props.edit}: ${ds.name}`}
+              onClick={() => startEdit(ds)}>
+              <span>{t.props.edit}</span>
+            </button>
+          )}
           {!isMain && <button className="ds-remove" onClick={() => storeApi.getState().removeDataSource(ds.id)}>×</button>}
         </div>
         <div className="ds-fields">
