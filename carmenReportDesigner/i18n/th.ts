@@ -549,6 +549,8 @@ export const th: Dict = {
     save: "บันทึก",
     cancel: "ยกเลิก",
     dsNameRequired: "ต้องระบุชื่อ",
+    dsNameDuplicate: "มีแหล่งข้อมูลอื่นใช้ชื่อนี้แล้ว",
+    dsRenameHint: "นิพจน์ที่อ้างชื่อเดิมต้องแก้ตามด้วย",
     dsNamePlaceholder: "ชื่อแหล่งข้อมูล",
     database: "ฐานข้อมูล",
     host: "ระบบ",

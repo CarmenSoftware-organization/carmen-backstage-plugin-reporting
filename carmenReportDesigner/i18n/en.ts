@@ -564,6 +564,8 @@ export const en = {
     save: "Save",
     cancel: "Cancel",
     dsNameRequired: "Name is required",
+    dsNameDuplicate: "Another source already uses this name",
+    dsRenameHint: "Expressions that use the old name must be updated",
     dsNamePlaceholder: "Data source name",
     database: "Database",
     host: "Host",

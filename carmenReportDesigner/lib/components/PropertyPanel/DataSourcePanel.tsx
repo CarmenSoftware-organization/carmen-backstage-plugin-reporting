@@ -195,6 +195,7 @@ export function DataSourcePanel() {
   const [editId, setEditId] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditDraft>({ name: "", url: "", method: "GET", connStr: "", sql: "" });
   const [nameErr, setNameErr] = useState(false);
+  const [dupErr, setDupErr] = useState(false);
   const patchDraft = (p: Partial<EditDraft>) => setDraft((d) => ({ ...d, ...p }));
   const canEdit = (ds: (typeof allSources)[number]) => ds.type === "json" || ds.type === "api" || ds.type === "database";
   const startEdit = (ds: (typeof allSources)[number]) => {
@@ -203,14 +204,19 @@ export function DataSourcePanel() {
       connStr: ds.connectionString ?? "", sql: ds.query ?? "",
     });
     setNameErr(false);
+    setDupErr(false);
     setEditId(ds.id);
   };
-  const cancelEdit = () => { setEditId(null); setNameErr(false); };
+  const cancelEdit = () => { setEditId(null); setNameErr(false); setDupErr(false); };
   const saveEdit = async (ds: (typeof allSources)[number]) => {
+    const nameChanged = draft.name !== ds.name;
     const nm = draft.name.trim();
-    if (!nm) { setNameErr(true); return; }
+    if (nameChanged) {
+      if (!nm) { setNameErr(true); return; }
+      if (allSources.some((o) => o.id !== ds.id && o.name === nm)) { setDupErr(true); return; }
+    }
     const diff: Record<string, unknown> = {};
-    if (nm !== ds.name) diff.name = nm;
+    if (nameChanged && nm !== ds.name) diff.name = nm;
     let rediscover = false;
     if (ds.type === "api") {
       if (draft.url !== (ds.url ?? "")) { diff.url = draft.url; rediscover = true; }
@@ -221,6 +227,7 @@ export function DataSourcePanel() {
     }
     setEditId(null);
     setNameErr(false);
+    setDupErr(false);
     if (Object.keys(diff).length === 0) return;
     const s = storeApi.getState();
     s.pushHistory(); // updateDataSource pushes none: one undo step per save
@@ -233,6 +240,7 @@ export function DataSourcePanel() {
     }
   };
   const editKeys = (ds: (typeof allSources)[number]) => (e: KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return; // Thai/CJK IME commit must not save
     if (e.key === "Escape") { e.stopPropagation(); cancelEdit(); }
     else if (e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") { e.preventDefault(); void saveEdit(ds); }
   };
@@ -241,9 +249,11 @@ export function DataSourcePanel() {
     <div key={ds.id} className="data-source-item" onKeyDown={editKeys(ds)}>
       <PropRow label={t.props.name}>
         <input type="text" className="prop-input" autoFocus value={draft.name} placeholder={t.props.dsNamePlaceholder}
-          aria-invalid={nameErr} onChange={(e) => { patchDraft({ name: e.target.value }); setNameErr(false); }} />
+          aria-invalid={nameErr} onChange={(e) => { patchDraft({ name: e.target.value }); setNameErr(false); setDupErr(false); }} />
       </PropRow>
       {nameErr && <div style={errLine} role="alert">{t.props.dsNameRequired}</div>}
+      {dupErr && <div style={errLine} role="alert">{t.props.dsNameDuplicate}</div>}
+      {draft.name.trim() !== ds.name && !nameErr && !dupErr && <div style={mutedLine}>{t.props.dsRenameHint}</div>}
       {ds.type === "api" && (
         <>
           <PropRow label="URL">
