@@ -1,6 +1,6 @@
-/** Property grid body for one selected element. */
+/** Property grid body for the selected element(s): one gets every section, several get the shared rows only. */
 import { useMemo, type ComponentType } from "react";
-import type { Borders, ReportElement } from "../../../types";
+import type { Borders, ElementType, ReportElement } from "../../../types";
 import { BorderEdit } from "./BorderEdit";
 import { bordersWrites, type BorderChange } from "./schema/borders";
 import { setPath, type PathWrite } from "../../../utils/pathWrite";
@@ -10,14 +10,17 @@ import { PropRow } from "./PropRow";
 import { ExprProvider } from "./ExprProvider";
 import { SchemaSections } from "./schema/SchemaSections";
 import { schemaFor } from "./schema";
+import { sharedDefs } from "./schema/multi";
 import { ChartProperties } from "./ChartProperties";
 import { TableProperties } from "./TableProperties";
 import { SubreportProperties } from "./SubreportProperties";
 
 export interface ElementPropertiesProps {
-  element: ReportElement;
+  elements: ReportElement[];
   onUpdate: (id: string, updates: Partial<ReportElement>) => void;
   onWrite: (ids: string[], writes: PathWrite[]) => void;
+  /** Per-element writes applied as one undo step (multi-select borders / band types). */
+  onWriteEach: (groups: { ids: string[]; writes: PathWrite[] }[]) => void;
 }
 
 /** Bespoke sections for what the schema cannot express (series, table grid, report picker). */
@@ -30,8 +33,19 @@ const typeEditors: Record<string, ComponentType<any>> = {
 const formatItemStyle = { background: "var(--c-bg-sunken)", border: "1px solid var(--c-line)", borderRadius: 4, padding: 6, marginBottom: 4 };
 const deleteBtnStyle = { fontSize: 10, padding: "2px 8px", color: "var(--c-danger)" };
 
-export function ElementProperties({ element, onUpdate, onWrite }: ElementPropertiesProps) {
+export function ElementProperties({ elements, onUpdate, onWrite, onWriteEach }: ElementPropertiesProps) {
   const t = useT();
+  const element = elements[0];
+  const multi = elements.length > 1;
+  const ids = useMemo(() => elements.map((e) => e.id), [elements]);
+  const typeKey = elements.map((e) => e.type).join(",");
+  const defs = useMemo(() => {
+    if (!multi) return schemaFor(element.type);
+    const distinct: ElementType[] = [];
+    elements.forEach((e) => { if (distinct.indexOf(e.type) < 0) distinct.push(e.type); });
+    return sharedDefs(distinct);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- typeKey is the identity of the types
+  }, [multi, typeKey]);
 
   const typeLabel = (type: string) => (t.elementTypes as Record<string, string>)[type] || type;
   const edit = (updates: Partial<ReportElement>) => onUpdate(element.id, updates);
@@ -59,15 +73,23 @@ export function ElementProperties({ element, onUpdate, onWrite }: ElementPropert
   const formatsCanBorder = element.type === "text" || element.type === "rectangle";
 
   const Editor = typeEditors[element.type];
-  const defs = useMemo(() => schemaFor(element.type), [element.type]);
+
+  if (multi) {
+    return (
+      <div className="prop-sections">
+        <SchemaSections elements={elements} ids={ids} defs={defs} onWrite={onWrite} onWriteEach={onWriteEach} />
+      </div>
+    );
+  }
 
   return (
     <ExprProvider target={element} onUpdate={onUpdate}>
       <div className="prop-sections">
         <SchemaSections
-          element={element}
+          elements={elements}
+          ids={ids}
           defs={defs}
-          onWrite={(writes) => onWrite([element.id], writes)}
+          onWrite={onWrite}
           basicLead={(
             <PropRow label={t.props.type}>
               <span className="prop-type-badge">{typeLabel(element.type)}</span>

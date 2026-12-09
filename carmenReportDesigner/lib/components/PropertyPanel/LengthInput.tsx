@@ -19,13 +19,15 @@ export interface LengthInputProps {
   className?: string;
   /** Receives the new length in px. */
   onChange?: (px: number) => void;
+  /** Several elements differ: show an empty field with a "—" placeholder until the user types. */
+  mixed?: boolean;
 }
 
-export function LengthInput({ value, className = "prop-input-sm", onChange }: LengthInputProps) {
+export function LengthInput({ value, className = "prop-input-sm", onChange, mixed }: LengthInputProps) {
   const rulerUnit = useDesignerStore((s) => s.rulerUnit);
   // While focused we show exactly what was typed; otherwise the formatted prop.
   const [typed, setTyped] = useState<string | null>(null);
-  const shown = typed ?? formatLength(value, rulerUnit);
+  const shown = typed ?? (mixed ? "" : formatLength(value, rulerUnit));
 
   const onType = (e: ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
@@ -38,7 +40,7 @@ export function LengthInput({ value, className = "prop-input-sm", onChange }: Le
   };
 
   const onFocus = (e: FocusEvent<HTMLInputElement>) => {
-    setTyped(formatLength(value, rulerUnit));
+    setTyped(mixed ? "" : formatLength(value, rulerUnit));
     e.target.select();
   };
 
@@ -48,6 +50,7 @@ export function LengthInput({ value, className = "prop-input-sm", onChange }: Le
       inputMode="decimal"
       className={className}
       value={shown}
+      placeholder={mixed ? "—" : undefined}
       onFocus={onFocus}
       onBlur={() => setTyped(null)}
       onChange={onType}

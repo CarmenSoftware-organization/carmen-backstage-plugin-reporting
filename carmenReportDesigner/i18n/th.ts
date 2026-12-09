@@ -240,6 +240,7 @@ export const th: Dict = {
   props: {
     moreProblems: (n: number) => `และอีก ${n} ข้อ`,
     emptyHint: "เลือกองค์ประกอบเพื่อแก้ไขคุณสมบัติ",
+    mixed: "หลายค่า",
     searchPlaceholder: "ค้นหาคุณสมบัติ",
     sortAlpha: "เรียงตามตัวอักษร",
     sortCategory: "จัดกลุ่มตามหมวด",

@@ -5,21 +5,26 @@
 import { useMemo, type ReactNode } from "react";
 import { useT } from "../../../i18n";
 import { useDesignerStore } from "../../../store";
-import { getPath, type PathWrite } from "../../../../utils/pathWrite";
+import type { PathWrite } from "../../../../utils/pathWrite";
 import { PropRow } from "../PropRow";
 import { PropSection } from "../PropSection";
-import { renderEditor } from "./editors";
+import { renderEditor, type EditorCtx } from "./editors";
+import { valueOf } from "./multi";
 import { SECTION_ORDER, type PropDef, type SectionId } from "./types";
 
 export interface SchemaSectionsProps<T extends object> {
-  element: T;
+  elements: T[];
+  ids: string[];
   defs: PropDef<T>[];
-  onWrite: (writes: PathWrite[]) => void;
+  /** Same writes to every id in `ids` (one undo step). */
+  onWrite: (ids: string[], writes: PathWrite[]) => void;
+  /** Different writes per element, applied as one undo step (multi-select only). */
+  onWriteEach?: (groups: { ids: string[]; writes: PathWrite[] }[]) => void;
   /** Rendered as the first row of the Basic section. */
   basicLead?: ReactNode;
 }
 
-export function SchemaSections<T extends object>({ element, defs, onWrite, basicLead }: SchemaSectionsProps<T>) {
+export function SchemaSections<T extends object>({ elements, ids, defs, onWrite, onWriteEach, basicLead }: SchemaSectionsProps<T>) {
   const t = useT();
   const sources = useDesignerStore((s) => s.report.dataSources);
   const fields = useMemo(() => {
@@ -37,25 +42,37 @@ export function SchemaSections<T extends object>({ element, defs, onWrite, basic
     data: t.props.sectionData, behavior: t.props.sectionBehavior,
   };
 
+  const multi = elements.length > 1;
+  const ctx: EditorCtx = multi
+    ? {
+      fields, elements,
+      each: (build) => (onWriteEach
+        ? onWriteEach(elements.map((el, i) => ({ ids: [ids[i]], writes: build(el) })))
+        : elements.forEach((el, i) => onWrite([ids[i]], build(el)))),
+    }
+    : { fields };
+
   return (
     <>
       {SECTION_ORDER.map((sec) => {
-        const rows = defs.filter((d) => d.section === sec && (!d.showIf || d.showIf(element)));
+        const rows = defs.filter((d) => d.section === sec && elements.every((e) => !d.showIf || d.showIf(e)));
         const lead = sec === "basic" ? basicLead : undefined;
         if (rows.length === 0 && !lead) return null;
         return (
           <PropSection key={sec} title={titles[sec]}>
             {lead}
             {rows.map((d) => {
+              const v = valueOf(elements, d.key);
               const label = t.props[d.label];
               const help = t.props[d.help];
               return (
-                <PropRow key={d.key} label={label} help={help} bind={d.bind ? d.key : undefined} wide={d.wide}>
+                <PropRow key={d.key} label={label} help={help} bind={d.bind && !multi ? d.key : undefined} wide={d.wide}>
                   {renderEditor(
                     d,
-                    getPath(element, d.key),
-                    (value, path) => onWrite([{ path: path ?? d.key, value }]),
-                    { fields },
+                    v.value,
+                    (value, path) => onWrite(ids, [{ path: path ?? d.key, value }]),
+                    ctx,
+                    v.mixed,
                   )}
                 </PropRow>
               );

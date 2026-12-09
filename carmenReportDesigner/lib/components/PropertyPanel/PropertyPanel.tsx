@@ -5,7 +5,7 @@
  * conditional formats and per-property expression bindings). DataSourcePanel
  * (the "Data" dock tab) lives in DataSourcePanel.tsx.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useDesignerStore, useDesignerStoreApi } from "../../store";
 import { formatLength } from "../../../utils/units";
@@ -81,6 +81,14 @@ export function PropertyPanel() {
     snapshotForElements(ids).updateElements(ids, writes);
   }, [snapshotForElements]);
 
+  /** Different writes per element, one undo step for the whole action. */
+  const writeElementGroups = useCallback((groups: { ids: string[]; writes: PathWrite[] }[]) => {
+    const all: string[] = [];
+    groups.forEach((g) => g.ids.forEach((id) => all.push(id)));
+    const s = snapshotForElements(all);
+    groups.forEach((g) => { if (g.writes.length > 0) s.updateElements(g.ids, g.writes); });
+  }, [snapshotForElements]);
+
   /** updateBand never records history; one undo step per burst of edits to the same fields. */
   const lastBandEdit = useRef({ key: "", at: 0 });
   const editBand = useCallback(
@@ -99,7 +107,10 @@ export function PropertyPanel() {
     [editBand],
   );
 
-  const selectedElement = selectedElementIds.length === 1 ? report.elements[selectedElementIds[0]] : null;
+  const selectedElements = useMemo(
+    () => selectedElementIds.map((id) => report.elements[id]).filter((e): e is ReportElement => !!e),
+    [selectedElementIds, report.elements],
+  );
   const currentBand =
     report.bands.find((b) => b.id === pickedBandId) ??
     report.bands.find((b) => b.elements.some((eid) => selectedElementIds.includes(eid)));
@@ -149,7 +160,7 @@ export function PropertyPanel() {
   const objectValue =
     activeView === "page" ? "page"
     : activeView === "band" ? "bands"
-    : selectedElement ? `el:${selectedElement.id}`
+    : selectedElements.length === 1 ? `el:${selectedElements[0].id}`
     : "multi";
 
   const onObjectChange = (value: string) => {
@@ -225,8 +236,8 @@ export function PropertyPanel() {
         <div ref={contentRef} className="prop-content">
           {/* element view */}
           {activeView === "element" && (
-            selectedElement ? (
-              <ElementProperties element={selectedElement} onUpdate={editElement} onWrite={writeElements} />
+            selectedElements.length > 0 ? (
+              <ElementProperties elements={selectedElements} onUpdate={editElement} onWrite={writeElements} onWriteEach={writeElementGroups} />
             ) : (
               <div className="prop-empty">
                 <div className="prop-empty-icon">

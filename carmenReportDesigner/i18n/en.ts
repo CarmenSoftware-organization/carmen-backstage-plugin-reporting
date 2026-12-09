@@ -255,6 +255,7 @@ export const en = {
   props: {
     moreProblems: (n: number) => `+${n} more`,
     emptyHint: "Select an element to edit its properties",
+    mixed: "Mixed",
     searchPlaceholder: "Search properties",
     sortAlpha: "Sort A–Z",
     sortCategory: "Group by category",
