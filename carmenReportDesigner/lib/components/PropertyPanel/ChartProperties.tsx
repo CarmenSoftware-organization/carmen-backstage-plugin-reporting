@@ -93,10 +93,6 @@ export function ChartProperties({ element, onUpdate }: ChartPropertiesProps) {
           + {t.props.chartAddSeries}
         </button>
       </PropRow>
-      <PropRow label={t.props.bgColor} bind="backgroundColor">
-        <input type="color" className="prop-color" value={element.backgroundColor}
-          onChange={(e) => set({ backgroundColor: e.target.value })} />
-      </PropRow>
     </PropSection>
   );
 }

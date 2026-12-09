@@ -1,12 +1,10 @@
 /**
- * Subreport element: which template it prints, the master/child fields that pair a parent row with
- * the child's rows, and the parameters it passes. The child's fields come from its main source
- * (role="main", else the data band's source, else the first one).
+ * Subreport element: which template it prints and the parameters it passes. The master/child
+ * fields live in the schema (schema/subreport.ts).
  */
 import { useEffect, useState } from "react";
 import type { Report, ReportElement, SubreportElement } from "../../../types";
 import { useT } from "../../i18n";
-import { useDesignerStore } from "../../store";
 import { useHost } from "../../host";
 import { PropSection } from "./PropSection";
 import { PropRow } from "./PropRow";
@@ -67,10 +65,9 @@ function ParamRows({ element, onUpdate }: SubreportPropertiesProps) {
 export function SubreportProperties({ element, onUpdate }: SubreportPropertiesProps) {
   const t = useT();
   const host = useHost();
-  const report = useDesignerStore((s) => s.report);
   const set = (patch: Partial<SubreportElement>) => onUpdate(element.id, patch as Partial<ReportElement>);
 
-  const { loadSubreportOptions, loadSubreport } = host;
+  const { loadSubreportOptions } = host;
   const [options, setOptions] = useState<Options>("loading");
   useEffect(() => {
     if (!loadSubreportOptions) return;
@@ -81,25 +78,7 @@ export function SubreportProperties({ element, onUpdate }: SubreportPropertiesPr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [child, setChild] = useState<Report | null>(null);
   const reportId = element.reportId;
-  useEffect(() => {
-    setChild(null);
-    if (!reportId || !loadSubreport) return;
-    let live = true;
-    loadSubreport(reportId).then((r) => live && setChild(r), () => live && setChild(null));
-    return () => { live = false; };
-  }, [reportId, loadSubreport]);
-
-  const masterFields = mainSourceOf(report)?.fields;
-  const childFields = child ? mainSourceOf(child)?.fields : undefined;
-  const fieldSelect = (value: string | undefined, fields: { name: string }[] | undefined, key: "masterField" | "childField") => (
-    <select className="prop-select" value={value || ""} onChange={(e) => set({ [key]: e.target.value || undefined })}>
-      <option value="">{t.props.pickField}</option>
-      {value && !(fields ?? []).some((f) => f.name === value) && <option value={value}>{value}</option>}
-      {(fields ?? []).map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
-    </select>
-  );
 
   const pick = (id: string) => {
     if (!id) return set({ reportId: undefined, reportPath: undefined, masterField: undefined, childField: undefined });
@@ -127,8 +106,6 @@ export function SubreportProperties({ element, onUpdate }: SubreportPropertiesPr
             </span>
           )}
         </PropRow>
-        <PropRow label={t.props.masterField}>{fieldSelect(element.masterField, masterFields, "masterField")}</PropRow>
-        <PropRow label={t.props.childField}>{fieldSelect(element.childField, childFields, "childField")}</PropRow>
         {missing && <div role="alert" style={alertStyle}>{t.props.subreportNeedFields}</div>}
       </PropSection>
       <ParamRows key={element.id} element={element} onUpdate={onUpdate} />

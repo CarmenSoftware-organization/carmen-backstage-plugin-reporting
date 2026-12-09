@@ -228,7 +228,7 @@ export function PropertyPanel() {
           {/* element view */}
           {activeView === "element" && (
             selectedElement ? (
-              <ElementProperties element={selectedElement} onUpdate={editElement} />
+              <ElementProperties element={selectedElement} onUpdate={editElement} onWrite={writeElements} />
             ) : (
               <div className="prop-empty">
                 <div className="prop-empty-icon">

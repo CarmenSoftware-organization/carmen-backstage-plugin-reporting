@@ -12,6 +12,7 @@ import { LengthInput } from "../LengthInput";
 import { BorderEdit } from "../BorderEdit";
 import { bordersWrites } from "./borders";
 import { PropSwitch } from "../PropSwitch";
+import { TextEditorDialog } from "../TextEditorDialog";
 import { Segmented } from "../Segmented";
 import type { PropDef, Unit } from "./types";
 
@@ -83,9 +84,12 @@ function Editor<T>({
   def, value, onWrite, ctx,
 }: { def: PropDef<T>; value: unknown; onWrite: EditorWrite; ctx: EditorCtx }) {
   const t = useT();
+  const [dialogOpen, setDialogOpen] = useState(false);
   const shown = def.optional && value === undefined ? def.default : value;
   // optional: picking the default removes the key again.
-  const write: EditorWrite = (v, path) => onWrite(def.optional && v === def.default ? undefined : v, path);
+  // An optional text/field cleared to "" is stored absent (never as an empty string).
+  const write: EditorWrite = (v, path) =>
+    onWrite(def.optional && (v === def.default || (v === "" && def.default === undefined)) ? undefined : v, path);
   const clamp = (n: number) =>
     Math.min(def.max ?? Infinity, Math.max(def.min ?? -Infinity, n));
   const labelOf = (l: string) => {
@@ -108,8 +112,16 @@ function Editor<T>({
       );
     case "textarea":
       return (
-        <textarea className="prop-input" rows={3} value={String(shown ?? "")}
-          onChange={(e) => write(e.target.value)} />
+        <>
+          <textarea className="prop-input" rows={3} value={String(shown ?? "")} placeholder="{fieldName}"
+            onChange={(e) => write(e.target.value)} />
+          <button type="button" className="prop-edit-btn" title={t.props.editText} aria-label={t.props.editText}
+            onClick={() => setDialogOpen(true)}>…</button>
+          {dialogOpen && (
+            <TextEditorDialog open onOpenChange={setDialogOpen} value={String(shown ?? "")}
+              onSave={(v) => write(v)} />
+          )}
+        </>
       );
     case "number":
       return (
@@ -129,7 +141,9 @@ function Editor<T>({
         </>
       );
     case "color": {
-      const c = typeof shown === "string" && /^#[0-9a-fA-F]{6}$/.test(shown) ? shown : "#000000";
+      // The native picker has no "transparent"; show it as white (the stored value stays until the user picks).
+      const c = typeof shown === "string" && /^#[0-9a-fA-F]{6}$/.test(shown) ? shown
+        : shown === "transparent" ? "#ffffff" : "#000000";
       return <input type="color" value={c} onChange={(e) => write(e.target.value)} />;
     }
     case "switch":
@@ -137,6 +151,10 @@ function Editor<T>({
     case "select":
       return (
         <select className="prop-input" value={String(shown ?? "")} onChange={(e) => write(e.target.value)}>
+          {/* a stored value outside the list stays selectable so opening the panel never rewrites it */}
+          {typeof shown === "string" && shown !== "" && !(def.options ?? []).some((o) => o.value === shown) && (
+            <option value={shown}>{shown}</option>
+          )}
           {(def.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>{labelOf(o.label)}</option>
           ))}
