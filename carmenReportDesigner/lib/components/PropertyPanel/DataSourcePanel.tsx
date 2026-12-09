@@ -230,7 +230,7 @@ export function DataSourcePanel() {
     setDupErr(false);
     if (Object.keys(diff).length === 0) return;
     const s = storeApi.getState();
-    s.pushHistory(); // updateDataSource pushes none: one undo step per save
+    // Data source changes are not in undo history (same as add/remove).
     s.updateDataSource(ds.id, diff);
     if (!rediscover) return;
     if (ds.type === "api" && draft.url.trim()) {
