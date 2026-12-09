@@ -401,10 +401,12 @@
   .prop-value > .prop-toggle-group { flex: 1; min-width: 0; }
 
   .toggle-btn {
-    flex: 1 1 0;
+    /* Size by label, share the rest: equal widths clipped "Bottom" next to "Top". */
+    flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
     padding: 3px 4px;
     background: transparent;
     border: none;
@@ -669,12 +671,19 @@
     .prop-input-sm { flex: 0 0 48px; width: 48px; }
   }
 
-  .prop-border-list { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  /* Label column sized by the widest side label ("Bottom"), shared by all four rows via subgrid. */
+  .prop-border-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    row-gap: 3px;
+    column-gap: 4px;
+    width: 100%;
+  }
   .prop-border-side {
     display: grid;
-    grid-template-columns: 32px minmax(0, 1fr);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
-    column-gap: 4px;
   }
 
   /* Padding: 2 x 2 (Top/Right, Bottom/Left). */
