@@ -68,7 +68,7 @@ async function convertOne(item: BulkConvertSource, describeError: (err: unknown)
   try {
     const res = await reportTemplateService.getById(item.id);
     const source = (res?.data ?? res) as ReportTemplate;
-    const converted = convertFrxToXml(source.content ?? '', { name: v2Name, dialogXml: source.dialog });
+    const converted = convertFrxToXml(source.content ?? '', { name: v2Name, dialogXml: source.dialog, form: source.template_type === 'form' });
     const created = await reportTemplateService.create(convertedDuplicatePayload(source, v2Name, converted.xml));
     const newId = (created?.data ?? created)?.id as string | undefined;
     return { ...base, outcome: 'created', newId, issues: converted.issues };

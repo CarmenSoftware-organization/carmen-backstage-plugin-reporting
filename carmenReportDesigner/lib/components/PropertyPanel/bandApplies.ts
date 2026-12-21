@@ -10,7 +10,7 @@ export const BAND_PROP_APPLIES: Record<
   dataSourceId: ["data"],
   filterExpression: ["data"],
   sortExpressions: ["data"],
-  printOnBottom: ["reportFooter"],
+  printOnBottom: ["reportFooter", "pageFooter"],
   keepGroupTogether: ["groupHeader"],
 };
 

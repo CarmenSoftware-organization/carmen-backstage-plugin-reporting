@@ -115,22 +115,26 @@ function has(o: object, k: string): boolean {
   return Object.prototype.hasOwnProperty.call(o, k);
 }
 
+/**
+ * The FastReport server's culture is en-US (probed on report.blueledgers.cloud 2026-12-21: `d` printed
+ * 1/5/2027, `D` Tuesday, January 5, 2027, `g` 1/5/2027 9:07 AM), so its standard specs print these.
+ */
 const STD_DATE: Record<string, string> = {
-  d: "[th]d/M/bbbb",
-  D: "[th]d MMMM bbbb",
-  g: "[th]d/M/bbbb H:mm",
-  G: "[th]d/M/bbbb H:mm:ss",
-  M: "[th]d MMMM",
-  m: "[th]d MMMM",
-  Y: "[th]MMMM bbbb",
-  y: "[th]MMMM bbbb",
-  t: "H:mm",
-  T: "H:mm:ss",
+  d: "M/d/yyyy",
+  D: "dddd, MMMM d, yyyy",
+  g: "M/d/yyyy h:mm tt",
+  G: "M/d/yyyy h:mm:ss tt",
+  M: "MMMM d",
+  m: "MMMM d",
+  Y: "MMMM yyyy",
+  y: "MMMM yyyy",
+  t: "h:mm tt",
+  T: "h:mm:ss tt",
 };
 
 /** Token per .NET custom date letter: run length -> Carmen token (null = not supported). */
 function dateToken(ch: string, n: number): string | null {
-  if (ch === "y") return n === 4 ? "bbbb" : n === 2 ? "bb" : null;
+  if (ch === "y") return n === 4 ? "yyyy" : n === 2 ? "yy" : null;
   if (ch === "M" || ch === "d") return n >= 1 && n <= 4 ? new Array(n + 1).join(ch) : null;
   if (ch === "H" || ch === "h" || ch === "m" || ch === "s") return n === 1 && (ch === "H" || ch === "h") ? ch : n === 2 ? ch + ch : null;
   if (ch === "t") return n === 2 ? "tt" : null;
@@ -138,7 +142,7 @@ function dateToken(ch: string, n: number): string | null {
 }
 
 /**
- * A .NET date format spec, read as th-TH (so `yyyy` is the Buddhist year), -> a Carmen Format() mask.
+ * A .NET date format spec, read as en-US like the FastReport server (Gregorian year, English names), -> a Carmen Format() mask.
  * Null when the spec is not a date spec or uses something with no Carmen token.
  */
 export function netDateMask(spec: string): string | null {
@@ -146,7 +150,6 @@ export function netDateMask(spec: string): string | null {
   let out = "";
   let lit = "";
   let inLit = false;
-  let names = false;
   let hasToken = false;
   const flush = () => {
     if (inLit && lit !== "") out += "'" + lit.replace(/'/g, "''") + "'";
@@ -183,7 +186,6 @@ export function netDateMask(spec: string): string | null {
       while (spec.charAt(i + n) === ch) n++;
       const tok = dateToken(ch, n);
       if (tok === null) return null;
-      if ((ch === "M" && n >= 3) || (ch === "d" && n >= 3) || ch === "t") names = true;
       hasToken = true;
       out += tok;
       i += n;
@@ -194,7 +196,7 @@ export function netDateMask(spec: string): string | null {
   }
   flush();
   if (!hasToken) return null;
-  return names ? "[th]" + out : out;
+  return out;
 }
 
 /** The numeric or date mask for a .NET spec, and whether it is a date one. */
@@ -439,7 +441,7 @@ class Parser {
         this.ty = ty;
         return code;
       }
-      // ToLower/ToUpper/Trim on text print the same as C# (th-TH casing = JS casing for Thai and Latin);
+      // ToLower/ToUpper/Trim on text print the same as C# (en-US casing = JS casing for Thai and Latin);
       // a number's ToString(number mask) prints the same (Format rounds as .NET Framework does);
       // every other member (Substring, Replace, Length) is checked by a person
       const receiver = ty;

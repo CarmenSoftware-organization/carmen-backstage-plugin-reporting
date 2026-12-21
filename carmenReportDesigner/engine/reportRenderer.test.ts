@@ -1,7 +1,11 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Band, Report, ReportElement } from "../types";
 import { paginateReport } from "./paginate";
 import { computeGroups, sortAndFilterData } from "./reportRenderer";
+import { paintedText, pdfTextHeight } from "./pdf";
+import { type TextHeightInput, installedTextHeight, withTextHeight } from "./textMeasure";
 
 const rows = [
   { by: "vendor", vendor: "V2", location: "L1", doc: "D3", qty: 1 },
@@ -74,5 +78,93 @@ describe("nested groups", () => {
       "docHead:D3", "row", "row", "docFoot=5",
       "vendorFoot=5",
     ]);
+  });
+});
+
+describe("printed text and the page footer", () => {
+  const text = (id: string, content: string): ReportElement =>
+    ({
+      id, type: "text", name: id, x: 0, y: 0, width: 100, height: 16, rotation: 0, locked: false, visible: true, zOrder: 1,
+      content, font: { family: "Sarabun", size: 8, bold: false, italic: false, underline: false, color: "#000000" },
+      backgroundColor: "transparent", borders: {}, padding: { top: 0, right: 0, bottom: 0, left: 0 },
+      horizontalAlign: "left", verticalAlign: "top", wordWrap: false, autoSize: false,
+    }) as ReportElement;
+  const report = (footer: Partial<Band>) =>
+    ({
+      id: "r", name: "r", version: "1.0.0",
+      pageSettings: { width: 600, height: 800, orientation: "portrait", marginTop: 10, marginBottom: 10, marginLeft: 10, marginRight: 10, columns: 1, columnGap: 0 },
+      bands: [
+        { id: "row", type: "data", height: 16, backgroundColor: "transparent", visible: true, elements: ["e_row"], dataSourceId: "main" },
+        { id: "foot", type: "pageFooter", height: 20, backgroundColor: "transparent", visible: true, elements: ["e_foot"], ...footer },
+      ],
+      elements: { e_row: text("e_row", "{note}"), e_foot: text("e_foot", "Print On") },
+      dataSources: [{ id: "main", name: "main", type: "json", role: "main", fields: [] }],
+      parameters: [], styles: [], variables: {},
+    }) as unknown as Report;
+  type Out = { pages: Array<{ bands: Array<{ bandId: string; x?: number; y?: number; elements: ReportElement[] }> }> };
+  const data = () => ({ main: [{ note: "[sr-sample] SI-1 | {x}" }, { note: "two" }] });
+
+  it("prints resolved data as it is, even when it looks like a formula", () => {
+    const out = paginateReport(report({}), data()) as unknown as Out;
+    const band = out.pages[0].bands[0];
+    expect(paintedText(band.elements[0] as never, band as never)).toBe("[sr-sample] SI-1 | {x}");
+  });
+
+  it("puts a printOnBottom page footer at the foot of the page, the rest where it flows", () => {
+    const pinned = (paginateReport(report({ printOnBottom: true }), data()) as unknown as Out).pages[0].bands;
+    expect(pinned.map((b) => b.bandId + "@" + b.y)).toEqual(["row@0", "row@16", "foot@760"]);
+    const flowing = (paginateReport(report({}), data()) as unknown as Out).pages[0].bands;
+    expect(flowing.map((b) => b.bandId + "@" + b.y)).toEqual(["row@undefined", "row@undefined", "foot@undefined"]);
+  });
+});
+
+describe("band and text heights", () => {
+  const cell = (over: Partial<ReportElement> = {}): ReportElement =>
+    ({
+      id: "e", type: "text", name: "e", x: 0, y: 0, width: 170, height: 18, rotation: 0, locked: false, visible: true, zOrder: 1,
+      content: "{v}", font: { family: "Sarabun", size: 10.67, bold: false, italic: true, underline: false, color: "#000000" },
+      backgroundColor: "transparent", borders: {}, padding: { top: 0, right: 3, bottom: 0, left: 3 },
+      horizontalAlign: "left", verticalAlign: "middle", wordWrap: true, autoSize: true,
+      ...over,
+    }) as ReportElement;
+  const report = (el: ReportElement) =>
+    ({
+      id: "r", name: "r", version: "1.0.0",
+      pageSettings: { width: 600, height: 800, orientation: "portrait", marginTop: 10, marginBottom: 10, marginLeft: 10, marginRight: 10, columns: 1, columnGap: 0 },
+      bands: [{ id: "row", type: "data", height: 18, backgroundColor: "transparent", visible: true, elements: ["e"], dataSourceId: "main" }],
+      elements: { e: el },
+      dataSources: [{ id: "main", name: "main", type: "json", role: "main", fields: [] }],
+      parameters: [], styles: [], variables: {},
+    }) as unknown as Report;
+  type Out = { pages: Array<{ bands: Array<{ height: number }> }> };
+  const heights = (r: Report, v: string[]) =>
+    (paginateReport(r, { main: v.map((x) => ({ v: x })) }) as unknown as Out).pages[0].bands.map((b) => b.height);
+
+  it("prints a band as tall as it was designed, also below 20px", () => {
+    expect(heights(report(cell({ autoSize: false })), ["a", "b"])).toEqual([18, 18]);
+  });
+
+  it("grows text with the installed measurement, then puts the estimate back", () => {
+    const seen: TextHeightInput[] = [];
+    const tall = (t: TextHeightInput) => (seen.push(t), t.text === "long" ? 40 : 10);
+    expect(withTextHeight(tall, () => heights(report(cell()), ["long", "short"]))).toEqual([40, 18]);
+    expect(seen[0]).toMatchObject({ text: "long", width: 170, size: 10.67, family: "Sarabun", italic: true, padding: { left: 3, right: 3 }, wordWrap: true });
+    expect(installedTextHeight()).toBeUndefined();
+  });
+
+  // the host's copy of the font (vitest runs from the host root)
+  const fontFile = join(process.cwd(), "public/report-designer/fonts/sarabun/Sarabun-Regular.ttf");
+  it.skipIf(!existsSync(fontFile))("measures with the fonts the PDF draws with", () => {
+    const measure = pdfTextHeight({ fonts: { regular: new Uint8Array(readFileSync(fontFile)) } });
+    const at = (text: string, width: number) =>
+      measure({ text, width, size: 10.67, family: "Tahoma", padding: { top: 0, right: 3, bottom: 0, left: 3 }, wordWrap: true });
+    // one line: 10.67 * 1.15 + the painter's default 2px top and bottom
+    expect(at("076-274135", 100)).toBe(17);
+    // Thai that fits in one line in Sarabun (the estimate takes it for two)
+    expect(at("บจก.จาโกต้า บราเดอร์ส เทรดดิ้ง", 170)).toBe(17);
+    expect(at("บจก.จาโกต้า บราเดอร์ส เทรดดิ้ง", 90)).toBe(29);
+    // a row of such cells keeps its designed 18px
+    const r = report(cell());
+    expect(withTextHeight(measure, () => heights(r, ["บจก.จาโกต้า บราเดอร์ส เทรดดิ้ง", "x"]))).toEqual([18, 18]);
   });
 });

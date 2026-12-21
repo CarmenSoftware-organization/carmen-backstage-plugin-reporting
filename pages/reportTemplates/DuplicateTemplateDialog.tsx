@@ -84,7 +84,7 @@ export function DuplicateTemplateDialog({ templateId, sourceName, onOpenChange }
     // ขั้น A: แปลงแล้วแสดงสรุป — ยังไม่สร้างอะไร
     if (willConvert && !reviewing) {
       try {
-        const r = convertFrxToXml(source.content, { name: name.trim(), dialogXml: source.dialog });
+        const r = convertFrxToXml(source.content, { name: name.trim(), dialogXml: source.dialog, form: source.template_type === 'form' });
         setConverted({ xml: r.xml, issues: r.issues, count: r.elementCount });
       } catch (err: unknown) {
         if (err instanceof FrxConvertError) {

@@ -30,6 +30,7 @@ import { childRowIndex, currentSubreports, inChildReport, subreportDepth } from 
 import { getT } from "../i18n/locale";
 import { listPages, reportForPage } from "../utils/reportPages";
 import { decimalSum } from "../utils/formulaEngine";
+import { installedTextHeight } from "./textMeasure";
 
 // ─── Public types ────────────────────────────────────────────────
 
@@ -406,11 +407,11 @@ function expandBands(report: Report, _globalData: Row[], totalPages: number): Re
     ...extra,
   });
 
-  /** Natural height of a data band: lowest element edge, at least 20. */
+  /** Natural height of a data band: its lowest element edge (the designed height is the floor). */
   const naturalHeight = (band: Band): number => {
     let bottom = 0;
     for (const el of elementsOf(report, band)) bottom = Math.max(bottom, el.y + el.height);
-    return Math.max(20, bottom);
+    return bottom;
   };
 
   /** Fields every rendered band copies from its template band. */
@@ -867,6 +868,19 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
     used += b.height;
   };
 
+  /** Give every band of the page (but `skip`) explicit x/y where it has none: its stacked position. */
+  const positionBands = (skip?: RenderedBand) => {
+    let y = 0;
+    for (const x of bands) {
+      if (x === skip) continue;
+      if (x.x === undefined || x.y === undefined) {
+        x.x = 0;
+        x.y = y;
+      }
+      y = Math.max(y, (x.y as number) + x.height);
+    }
+  };
+
   /** Footer + page-wide data on the current page, then push it onto `pages`. */
   const closePage = () => {
     flushColumns();
@@ -876,7 +890,17 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
       footer.x = 0;
       footer.y = used;
     }
+    // printOnBottom page footer: at the foot of every page however short the content (FastReport's
+    // PageFooter), placed by x/y like a pinned page
+    const toFoot = !!footer && !pinnedPage && footerTpl?.printOnBottom === true;
+    if (toFoot) positionBands();
+    const flowEnd = used;
     add(footer);
+    if (footer && toFoot) {
+      footer.x = 0;
+      footer.y = Math.max(flowEnd, contentHeight - footer.height);
+      used = footer.y + footer.height;
+    }
     // a split row's parts share one dataRow: count it once per page (a page holding only the
     // continuation still counts the row)
     const pageData = Array.from(new Set(bands.filter((b) => b.bandType === "data" && b.dataRow).map((b) => b.dataRow!)));
@@ -968,15 +992,7 @@ function paginateBands(expanded: RenderedBand[], report: Report, numbering?: Pag
   const pinToFoot = (b: RenderedBand) => {
     if (!(b.height > 0)) return;
     const flowY = typeof b.y === "number" ? b.y : used - b.height;
-    let y = 0;
-    for (const x of bands) {
-      if (x === b) continue;
-      if (x.x === undefined || x.y === undefined) {
-        x.x = 0;
-        x.y = y;
-      }
-      y = Math.max(y, (x.y as number) + x.height);
-    }
+    positionBands(b);
     b.x = 0;
     b.y = Math.max(flowY, contentHeight - pageFooterHeight - b.height);
     used = b.y + b.height;
@@ -1408,18 +1424,23 @@ export async function renderReportAsync(
 // ─── Text measurement & layout ───────────────────────────────────
 
 /**
- * Estimate the height of wrapped text: characters above code 255 count as a
- * full em, others as 0.55 em; lines break when the width (minus 6px padding)
- * is exceeded or at "\n".
+ * Height of wrapped text. With a measurement installed (`withTextHeight`, report-render) the text
+ * is measured with the real fonts; otherwise it is estimated: characters above code 255 count as a
+ * full em, others as 0.55 em; lines break when the width (minus 6px padding) is exceeded or at "\n".
  */
 export function measureTextHeight(
   text: string,
   width: number,
   fontSize: number,
-  _fontFamily: string = "helvetica",
-  _bold: boolean = false,
+  fontFamily: string = "helvetica",
+  bold: boolean = false,
   wordWrap: boolean = true,
+  more: { italic?: boolean; padding?: TextElement["padding"] } = {},
 ): number {
+  const measure = installedTextHeight();
+  if (measure) {
+    return measure({ text: text || "", width, size: fontSize, family: fontFamily, bold, italic: more.italic, padding: more.padding, wordWrap });
+  }
   if (!text || !wordWrap) return fontSize * 1.3;
 
   const maxW = Math.max(10, width - 6);
@@ -1533,7 +1554,10 @@ export function layoutBandElements(
       const text = displayText(t.expression || t.content || t.dataField || "", dataRow, renderContext, t.hideZeros === true);
       t.content = text;
       if (t.autoSize) {
-        const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap);
+        const h = measureTextHeight(text, t.width, t.font?.size || 11, t.font?.family, t.font?.bold, t.wordWrap, {
+          italic: t.font?.italic,
+          padding: t.padding,
+        });
         if (h > item.originalHeight) el.height = h;
       }
       if (t.canShrink && text.trim() === "") {
@@ -1561,6 +1585,7 @@ export function layoutBandElements(
             cell.font?.family,
             cell.font?.bold,
             cell.wordWrap !== false,
+            { italic: cell.font?.italic, padding: cell.padding },
           );
           if (h > rowH) rowH = h;
         });
@@ -1634,7 +1659,7 @@ export function layoutBandElements(
     result.push(applyConditionalFormatting(item.el, dataRow, renderContext));
     if (item.embedded) result.push(...item.embedded);
   }
-  return { elements: result, height: Math.max(20, maxBottom) };
+  return { elements: result, height: maxBottom };
 }
 
 /** Whether `other`, below a grown element `grown`, moves down with the growth (see `ShiftMode`). */

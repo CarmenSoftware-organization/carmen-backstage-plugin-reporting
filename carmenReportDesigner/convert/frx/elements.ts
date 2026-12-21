@@ -6,7 +6,7 @@ import { substituteFlags } from "./scriptFlags";
 import { convertCondition, convertText, fieldCode, quote, type FrxFormat, type TextContext } from "./text";
 import { issue, uniqueId, type ConvCtx } from "./ctx";
 import { stripHtmlTags } from "./htmlTags";
-import { borderEdges, borderLook, colorAttr, num, parseBorders, parseFont, round2 } from "./style";
+import { borderEdges, borderLook, colorAttr, num, parseBorders, parseFont, ptToPx, round2 } from "./style";
 import type { XNode } from "./xmlReader";
 
 type Obj = Record<string, any>;
@@ -48,7 +48,7 @@ function unknownColor(ctx: ConvCtx, band: BandInfo, name: string | undefined): (
 function noteDates(ctx: ConvCtx): void {
   if (ctx.dateNoted) return;
   ctx.dateNoted = true;
-  issue(ctx, "info", "Dates read as th-TH: yyyy printed as Buddhist year");
+  issue(ctx, "info", "Dates read as en-US, as the FastReport server prints them (d = M/d/yyyy, English names)");
 }
 
 /** "#,##0.00"-style placeholders for DecimalDigits / GroupSeparator ("" turns grouping off). */
@@ -90,7 +90,7 @@ function patternSection(pattern: string, core: string, symChar: string, sym: str
 function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxFormat | null {
   const f = a.Format;
   if (!f) return null;
-  // UseLocale (the FastReport default) reads the report's culture, which the converter takes as th-TH
+  // UseLocale (the FastReport default) reads the server's culture: en-US (probed 2026-12-21: $1,234.50, ($1,234.50), -12.50%)
   const locale = a["Format.UseLocale"] !== "false";
   const pick = (key: string, fallback: number, max: number): number => {
     const v = locale ? fallback : Math.floor(num(a[key], fallback));
@@ -103,15 +103,15 @@ function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxF
     return { kind: "Number", mask };
   }
   if (f === "Currency") {
-    // th-TH: ฿n, -฿n
+    // en-US: $n, ($n)
     const core = numberCore(locale ? {} : a);
-    const sym = lit(locale ? "฿" : (a["Format.CurrencySymbol"] ?? "฿"));
+    const sym = lit(locale ? "$" : (a["Format.CurrencySymbol"] ?? "$"));
     const pos = patternSection(CURRENCY_POS[pick("Format.PositivePattern", 0, 3)], core, "$", sym);
-    const neg = patternSection(CURRENCY_NEG[pick("Format.NegativePattern", 1, 15)], core, "$", sym);
+    const neg = patternSection(CURRENCY_NEG[pick("Format.NegativePattern", 0, 15)], core, "$", sym);
     return { kind: "Number", mask: pos + ";" + neg };
   }
   if (f === "Percent") {
-    // th-TH: n%, -n%. The mask's % multiplies by 100 as FastReport does; another symbol cannot.
+    // en-US: n%, -n%. The mask's % multiplies by 100 as FastReport does; another symbol cannot.
     const symbol = locale ? "%" : (a["Format.PercentSymbol"] ?? "%");
     if (symbol !== "%") issue(ctx, "info", "Percent symbol '" + symbol + "' printed as %", band.name, a.Name);
     const core = numberCore(locale ? {} : a);
@@ -134,8 +134,8 @@ function formatOf(ctx: ConvCtx, a: Record<string, string>, band: BandInfo): FrxF
     const spec = a["Format.Format"] ?? "d";
     const mask = netDateMask(spec);
     if (mask === null) {
-      issue(ctx, "info", "Date format '" + spec + "' is not converted; printed as dd/MM/bbbb", band.name, a.Name);
-      return { kind: "Date", mask: "dd/MM/bbbb" };
+      issue(ctx, "info", "Date format '" + spec + "' is not converted; printed as M/d/yyyy", band.name, a.Name);
+      return { kind: "Date", mask: "M/d/yyyy" };
     }
     noteDates(ctx);
     return { kind: "Date", mask };
@@ -276,7 +276,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   const bad = unknownColor(ctx, band, a.Name);
   // the designer writes the text colour as TextFill.Color; older hand-written templates use TextColor
   const textColor = a["TextFill.Color"] !== undefined ? a["TextFill.Color"] : a.TextColor;
-  el.font = { family: "Sarabun", size: font.size, bold: font.bold, italic: font.italic, underline: font.underline, color: colorAttr(textColor, "#000000", bad) };
+  el.font = { family: font.family, size: font.size, bold: font.bold, italic: font.italic, underline: font.underline, color: colorAttr(textColor, "#000000", bad) };
   el.backgroundColor = colorAttr(a["Fill.Color"], "transparent", bad);
   const borders: Borders | undefined = parseBorders(a, bad);
   if (borders) el.borders = borders;
@@ -293,7 +293,7 @@ function textObject(ctx: ConvCtx, n: XNode, band: BandInfo): string {
   if (a.HideZeros === "true") el.hideZeros = true;
   if (a.AutoShrink === "FontSize") {
     el.autoShrink = true;
-    el.autoShrinkMinSize = num(a.AutoShrinkMinSize, 6);
+    el.autoShrinkMinSize = ptToPx(num(a.AutoShrinkMinSize, 6));
   } else if (a.AutoShrink !== undefined && a.AutoShrink !== "None") {
     issue(ctx, "info", "AutoShrink " + a.AutoShrink + " is not converted; long text is clipped instead of shrunk", band.name, a.Name);
   }
@@ -585,9 +585,12 @@ export interface PlainText {
   height: number;
   /** Static text, or a `=formula` when it starts with `=`. */
   text: string;
+  /** px */
   size: number;
   bold: boolean;
   align: "left" | "right";
+  /** Default Sarabun. */
+  family?: string;
   /** Wrap long values onto more lines (growing the element) instead of clipping. */
   wrap?: boolean;
 }
@@ -595,7 +598,7 @@ export interface PlainText {
 /** A single-line text element the converter adds itself (the baked print header). */
 export function addPlainText(ctx: ConvCtx, p: PlainText): string {
   const el = make(ctx, "text", { Name: p.name, Left: String(p.x), Top: String(p.y), Width: String(p.width), Height: String(p.height) }, "text");
-  el.font = { family: "Sarabun", size: p.size, bold: p.bold, italic: false, underline: false, color: "#000000" };
+  el.font = { family: p.family || "Sarabun", size: p.size, bold: p.bold, italic: false, underline: false, color: "#000000" };
   el.horizontalAlign = p.align;
   el.verticalAlign = "top";
   el.wordWrap = !!p.wrap;

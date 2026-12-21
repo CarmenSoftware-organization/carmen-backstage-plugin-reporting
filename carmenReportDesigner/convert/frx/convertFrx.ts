@@ -3,11 +3,11 @@
  *
  * Mapping follows docs/superpowers/specs/2026-11-30-fastreport-to-designer-conversion-design.md.
  */
-import type { DataField, DataSource, Report, ReviewNote, ReviewNoteTarget } from "../../types";
+import type { Band, DataField, DataSource, Report, ReviewNote, ReviewNoteTarget } from "../../types";
 import { normalizeReport, serializeReportXml } from "../../engine/xml";
 import { convertBands } from "./bands";
 import { parseScriptFlags } from "./scriptFlags";
-import { convertCondition } from "./text";
+import { convertCondition, fieldCode } from "./text";
 import { issue, type ConvCtx, type ConversionIssue, type TotalDef } from "./ctx";
 import { bakeQrAndRevision } from "./qrRevision";
 import { bakePrintHeader } from "./printHeader";
@@ -19,6 +19,11 @@ export type { ConversionIssue } from "./ctx";
 export interface ConvertOptions {
   name: string;
   dialogXml?: string;
+  /**
+   * The source is a print form (template_type "form"). micro-report prints FastReport forms with no BU
+   * block and no filter block (`rewriteFormTemplateWithData`), so none is baked into the copy.
+   */
+  form?: boolean;
 }
 
 export interface FrxCoreResult {
@@ -138,6 +143,52 @@ function collectScriptFlags(ctx: ConvCtx, script: string): void {
   if (Object.keys(flags).length > 0) ctx.scriptFlags = flags;
 }
 
+/** The objects of one signature slot, named as micro-report `sigSlotObjectRe` matches them. */
+const SIG_SLOT = /^(?:SigLine|SigName|SigLabel|SigDate|PicSig|SigBox)(\d+)$/;
+
+/**
+ * micro-report removes every object of a signature slot the document left empty — no Sig<N>Label and
+ * no Sig<N>Name in any row (`dropUnusedSignatureSlots`) — so a form prints only the signers it has.
+ * The copy hides those objects with the same test. A slot whose columns no source declares is left as is.
+ *
+ * A band holding such slots shrinks to what it still prints. FastReport keeps the empty band at its
+ * full height, which on a full last page pushes it, blank, onto a page of its own.
+ */
+function hideUnusedSignatureSlots(ctx: ConvCtx, bands: Band[]): void {
+  const hidden: Record<string, true> = Object.create(null);
+  for (const id in ctx.elements) {
+    if (!Object.prototype.hasOwnProperty.call(ctx.elements, id)) continue;
+    const el = ctx.elements[id] as unknown as Record<string, any>;
+    const m = SIG_SLOT.exec(String(el.name || ""));
+    if (!m) continue;
+    const tests: string[] = [];
+    for (let s = 0; s < ctx.sourceNames.length; s++) {
+      const src = ctx.sourceNames[s];
+      const cols = ["Sig" + m[1] + "Label", "Sig" + m[1] + "Name"];
+      for (let c = 0; c < cols.length; c++) {
+        if ((ctx.fields[src] || []).indexOf(cols[c]) < 0) continue;
+        const code = fieldCode(src, cols[c], ctx.sourceNames, ctx.mainSource);
+        if (code) tests.push("Trim(" + code + ") != ''");
+      }
+    }
+    if (tests.length === 0) continue;
+    const used = tests.join(" || ");
+    const own = el.expressions && el.expressions.visible ? String(el.expressions.visible).replace(/^=/, "") : "";
+    if (!el.expressions) el.expressions = {};
+    el.expressions.visible = "=" + (own ? "(" + own + ") && (" + used + ")" : used);
+    hidden[id] = true;
+  }
+  for (let b = 0; b < bands.length; b++) {
+    const ids = bands[b].elements;
+    for (let i = 0; i < ids.length; i++) {
+      if (hidden[ids[i]]) {
+        bands[b].canShrink = true;
+        break;
+      }
+    }
+  }
+}
+
 function countTag(n: XNode, tag: string): number {
   let c = n.tag === tag ? 1 : 0;
   for (let i = 0; i < n.children.length; i++) c += countTag(n.children[i], tag);
@@ -202,7 +253,7 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
   const mb = mmToPx(num(a.BottomMargin, 10));
 
   const lists = convertBands(ctx, page, w - ml - mr);
-  const bands = lists.reportHeader.concat(lists.pageHeader, lists.body, lists.reportFooter, lists.pageFooter);
+  const bands = lists.title.concat(lists.pageHeader, lists.body, lists.reportFooter, lists.pageFooter);
 
   const report: Report = {
     id: "frx_" + slug(opts.name),
@@ -227,8 +278,9 @@ export function convertFrxCore(frxXml: string, opts: ConvertOptions): FrxCoreRes
     variables: {},
   };
 
+  hideUnusedSignatureSlots(ctx, bands);
   const mainFields = ctx.mainSource ? ctx.fields[ctx.mainSource] || [] : [];
-  bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
+  if (!opts.form) bakePrintHeader(ctx, report, { dialogXml: opts.dialogXml, declaresCalculationMethod: mainFields.indexOf("CalculationMethod") >= 0 });
   bakeQrAndRevision(ctx, report);
 
   resolveTargets(ctx);

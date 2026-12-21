@@ -20,7 +20,8 @@ import { parseReportContent, ReportXmlError } from "../engine/xml";
 import { paginateReport } from "../engine/paginate";
 import { subreportIds, takeSubreports } from "../engine/subreports";
 import { withRenderClock } from "../engine/clock";
-import { imageSources, renderPdf, type FontSet } from "../engine/pdf";
+import { imageSources, pdfTextHeight, renderPdf, type FontSet } from "../engine/pdf";
+import { withTextHeight } from "../engine/textMeasure";
 import { FONT_FAMILIES, fontFileName, usedFamilies, type FontFamilyDef, type FontStyleKey } from "../engine/fontFamilies";
 import { pagesToDataTable, pagesToLayoutGrid } from "../utils/exportGrid";
 // writeWorkbook is DOM-free (exceljs only); the no-restricted-imports rule bans lib/ wholesale
@@ -287,7 +288,9 @@ async function run(argv: string[]): Promise<void> {
   setCurrentLocale(args.locale ?? "en");
 
   const clock = { now: args.now ?? new Date().toISOString(), timeZone };
-  const rendered = withRenderClock(clock, () => paginateReport(report, data, params, subreports));
+  const paginate = () => withRenderClock(clock, () => paginateReport(report, data, params, subreports));
+  // a PDF grows text boxes to the lines it will really draw; a workbook has no fonts and keeps the estimate
+  const rendered = args.format === "pdf" ? withTextHeight(pdfTextHeight({ fonts, families }), paginate) : paginate();
 
   if (args.format === "xlsx") {
     const wb = new ExcelJS.Workbook();

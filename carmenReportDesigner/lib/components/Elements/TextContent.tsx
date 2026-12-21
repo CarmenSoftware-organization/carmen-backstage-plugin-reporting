@@ -96,8 +96,13 @@ export function TextContent({ element, previewMode, dataRow, renderContext }: Te
   const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
 
+  // Preview elements come laid out (paginate): `content` is already resolved, and reading it as a
+  // formula again would turn data such as "[sr-sample] …" into a field lookup. Only an expression is
+  // evaluated again, as the PDF writer does.
   const resolved = previewMode
-    ? evaluateExpression(element.expression || element.content || element.dataField || "", dataRow, renderContext, element.hideZeros === true ? { hideZeros: true } : undefined)
+    ? element.expression
+      ? evaluateExpression(element.expression, dataRow, renderContext, element.hideZeros === true ? { hideZeros: true } : undefined)
+      : (element.content ?? "")
     : designText(element) || t.renderer.textPlaceholder;
   const text = String(resolved !== undefined && resolved !== null ? resolved : "");
   const displayText = previewMode ? formatByFieldName(text, element) : text;

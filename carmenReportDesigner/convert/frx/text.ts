@@ -23,7 +23,7 @@ export interface TextContext {
   fieldInt?: (src: string, field: string) => boolean;
   /** Designer type of `[Src.Field]`, so a multi-piece text formats only the pieces the format fits. */
   fieldKind?: (src: string, field: string) => "number" | "date" | "string" | undefined;
-  /** Called when a date mask was converted through an expression or `[Date]` (th-TH note). */
+  /** Called when a date mask was converted through an expression or `[Date]` (en-US note). */
   onDateMask?: () => void;
   /** Rewrite a C# expression before it is translated (script flags -> their assignment). */
   substitute?: (csharp: string) => string;
@@ -77,7 +77,7 @@ function resolveRef(inner: string, sources: string[], ctx: TextContext): Piece |
   if (ref === "AbsRow#") return { code: "AbsRowNumber", int: true };
   if (ref === "Date") {
     if (ctx.onDateMask) ctx.onDateMask();
-    return { code: "Format(Today(), 'dd/MM/bbbb')" };
+    return { code: "Format(Today(), 'M/d/yyyy')" };
   }
   if (ref === "ADMIN_Bu.Name") return { code: "[BU.Name]" };
   if (ref.indexOf("ADMIN_Bu.") === 0) return "[" + ref + "] has no designer equivalent";
