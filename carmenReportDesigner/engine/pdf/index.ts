@@ -25,6 +25,7 @@ import { drawCrosstab } from "./crosstab";
 import { FontBook } from "./fonts";
 import { activeOverlaySrc, overlayOpacity } from "../overlay";
 export { activeOverlaySrc, overlayOpacity };
+export { pdfTextHeight } from "./measure";
 import { drawImage, drawImageSrc, resolveImageSrc } from "./image";
 import { type BoxPx, type Paint, BLACK, dashFor, drawBorders, drawLine, drawRect, parseColor, pushRotation, withAlpha } from "./shapes";
 import { drawTable, numOr, pad } from "./table";
@@ -107,6 +108,15 @@ function evalText(source: string, rb: RenderedBand, hideZeros?: boolean): string
   return v === undefined || v === null ? "" : String(v);
 }
 
+/**
+ * What a laid-out text element prints. Layout (layoutBandElements) already resolved `content`: reading
+ * it as a formula again would turn data such as "[sr-sample] …" into a field lookup. Only an expression
+ * is evaluated again, for the final TotalPages.
+ */
+export function paintedText(el: { expression?: string; content?: string; hideZeros?: boolean }, rb: RenderedBand): string {
+  return el.expression ? evalText(el.expression, rb, el.hideZeros === true) : String(el.content ?? "");
+}
+
 /** `String(evaluateExpression(source, row, ctx) || fallback)`. */
 function evalTruthy(source: string, rb: RenderedBand, fallback: string): string {
   const v = evaluateExpression(source, rb.dataRow, rb.renderContext);
@@ -155,27 +165,38 @@ function drawElementBody(p: Painter, el: ReportElement, b: BoxPx, rb: RenderedBa
     }
     case "text": {
       drawRect(p.pdf, b, parseColor(el.backgroundColor), null);
-      const text = evalText(el.expression || el.content || el.dataField || "", rb, el.hideZeros === true);
+      const text = paintedText(el, rb);
       const f = el.font;
       let size = f ? numOr(f.size, 12) : 12;
       const color: Paint = (f ? parseColor(f.color) : null) ?? parseColor("#333333") ?? BLACK;
       const font = p.fonts.resolve(f?.family || "", f?.bold === true, f?.italic === true);
       const align: HAlign = el.horizontalAlign === "center" ? "center" : el.horizontalAlign === "right" ? "right" : "left";
       const tp = pad(el.padding);
-      // autoShrink honours wordWrap; ordinary text keeps wrapping at the box width as before
-      const wrap = el.autoShrink ? el.wordWrap !== false : undefined;
+      // wordWrap false: one line per hard line, as the preview and the layout have it
+      const wrap = el.wordWrap !== false;
       if (el.autoShrink) {
         const min = numOr(el.autoShrinkMinSize, 6);
-        size = fitFontSize((s, z) => p.fonts.width(font, s, z), text, b.w - tp[0] - tp[2], b.h - tp[1] - tp[3], size, min, wrap !== false);
+        size = fitFontSize((s, z) => p.fonts.width(font, s, z), text, b.w - tp[0] - tp[2], b.h - tp[1] - tp[3], size, min, wrap);
       }
-      drawText(p.pdf, p.fonts, { font, size, color, underline: f?.underline === true }, text, {
-        rect: b,
-        pad: tp,
-        h: align,
-        baseline: b.y + b.h / 2 + size / 3,
-        v: el.verticalAlign === "top" || el.verticalAlign === "bottom" ? el.verticalAlign : "middle",
-        wrap,
-      });
+      // cut at the box like the preview (overflow: hidden) and FastReport; above and below, half the
+      // font size more, so Thai marks of a line that fits are never cut
+      if (text !== "") {
+        const margin = size / 2;
+        p.pdf.saveGraphicsState();
+        p.pdf.rect(b.x, b.y - margin, b.w, b.h + 2 * margin, null).clip().discardPath();
+        try {
+          drawText(p.pdf, p.fonts, { font, size, color, underline: f?.underline === true }, text, {
+            rect: b,
+            pad: tp,
+            h: align,
+            baseline: b.y + b.h / 2 + size / 3,
+            v: el.verticalAlign === "top" || el.verticalAlign === "bottom" ? el.verticalAlign : "middle",
+            wrap,
+          });
+        } finally {
+          p.pdf.restoreGraphicsState();
+        }
+      }
       drawBorders(p.pdf, b, el.borders);
       break;
     }

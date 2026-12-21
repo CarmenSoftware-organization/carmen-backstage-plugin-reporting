@@ -5,7 +5,7 @@
  * CSS conversion, and snap-to-grid / snap-guide helpers.
  */
 import type { CSSProperties } from "react";
-import { canonicalFamily } from "../engine/fontFamilies";
+import { canonicalFamily, fallbackFamily } from "../engine/fontFamilies";
 import { cssFontFamily } from "../lib/fontFaces";
 import type {
   ReportElement,
@@ -338,9 +338,16 @@ export function applyFormat(value: string, format: string): string {
 /* ─── CSS conversion ─── */
 
 /** FontConfig -> CSS properties (size in px). */
+/** CSS font stack in the order the PDF picks faces: the family, its own fallback, then Sarabun. */
+function fontStack(family: string | undefined): string {
+  const name = canonicalFamily(family);
+  const names = [name, fallbackFamily(name), "Sarabun"].filter((n, i, a): n is string => !!n && a.indexOf(n) === i);
+  return [...names.map((n) => `"${cssFontFamily(n)}"`), "sans-serif"].join(", ");
+}
+
 export function fontToCSS(font: FontConfig): CSSProperties {
   return {
-    fontFamily: `"${cssFontFamily(canonicalFamily(font.family))}", "${cssFontFamily("Sarabun")}", sans-serif`,
+    fontFamily: fontStack(font.family),
     fontSize: `${font.size}px`,
     fontWeight: font.bold ? "bold" : "normal",
     fontStyle: font.italic ? "italic" : "normal",

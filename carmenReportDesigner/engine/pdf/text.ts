@@ -5,8 +5,9 @@
  * dictionary), so Thai breaks at word boundaries and never inside a word. A single segment wider
  * than the box is split at grapheme-cluster boundaries. Hard newlines always break. Lines are
  * slices of the original text (trailing spaces kept); alignment and overflow use the width of the
- * line without its trailing whitespace. Nothing is clipped; `TextBox.v` picks the first baseline
- * (top / middle / bottom), or the caller does when it is unset.
+ * line without its trailing whitespace. Nothing is clipped here (a text element's box clips it, in
+ * index.ts); `TextBox.v` picks the first baseline (top / middle / bottom), or the caller does when
+ * it is unset.
  */
 import { GState, type jsPDF } from "jspdf";
 import type { FontBook, ResolvedFont } from "./fonts";

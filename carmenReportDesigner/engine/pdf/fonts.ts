@@ -15,6 +15,7 @@ import {
   FALLBACK_FAMILY,
   FONT_FAMILIES,
   canonicalFamily,
+  fallbackFamily,
   fontFileName,
   type FontStyleKey,
 } from "../fontFamilies";
@@ -127,16 +128,22 @@ export class FontBook {
   }
 
   /**
-   * Split `text` into maximal runs by face. A code point the resolved family lacks goes to Sarabun
-   * (same bold / italic); one both lack, whitespace and Thai combining marks stay with the run
-   * before them. A Sarabun font is a single run.
+   * Split `text` into maximal runs by face. A code point the resolved family lacks goes to the
+   * family's own fallback when it has one and it was supplied (Liberation: Noto Sans Thai), else to
+   * Sarabun (same bold / italic); one none of them has, whitespace and Thai combining marks stay
+   * with the run before them. A Sarabun font is a single run.
    */
   runs(font: ResolvedFont, text: string): FontRun[] {
     if (text === "") return [];
     if (font.family === FALLBACK_FAMILY) return [{ font, text }];
-    const fallback = this.resolve(FALLBACK_FAMILY, font.bold, font.italic);
-    const primary = this.glyphBoxes(font);
-    const backup = this.glyphBoxes(fallback);
+    const faces = [{ font, boxes: this.glyphBoxes(font) }];
+    const own = fallbackFamily(font.family);
+    if (own && own !== FALLBACK_FAMILY && this.sets.has(own)) {
+      const f = this.resolve(own, font.bold, font.italic);
+      faces.push({ font: f, boxes: this.glyphBoxes(f) });
+    }
+    const last = this.resolve(FALLBACK_FAMILY, font.bold, font.italic);
+    faces.push({ font: last, boxes: this.glyphBoxes(last) });
     const out: FontRun[] = [];
     let cur = font;
     let buf = "";
@@ -144,8 +151,8 @@ export class FontBook {
       const cp = ch.codePointAt(0) as number;
       let target = cur;
       if (!isSpace(cp) && !isThaiMark(cp)) {
-        if (primary.has(cp)) target = font;
-        else if (backup.has(cp)) target = fallback;
+        const face = faces.find((f) => f.boxes.has(cp));
+        if (face) target = face.font;
       }
       if (target !== cur && buf !== "") {
         out.push({ font: cur, text: buf });
