@@ -6,7 +6,7 @@
 import type { Band, Report } from "../../types";
 import { addPlainText } from "./elements";
 import { issue, type ConvCtx } from "./ctx";
-import { round2 } from "./style";
+import { ptToPx, round2 } from "./style";
 import { quote } from "./text";
 import { readXml, type XNode } from "./xmlReader";
 
@@ -18,7 +18,7 @@ export interface PrintHeaderOptions {
   declaresCalculationMethod: boolean;
 }
 
-// Values copied from template_filter_inject.go.
+// Values copied from template_filter_inject.go (font sizes there are points).
 const BU_TOP = 2;
 const BU_LINE_HEIGHT = 14;
 const BU_LINE_GAP = 1;
@@ -28,7 +28,7 @@ const BU_TITLE_GAP = 10;
 const FILTER_WIDTH = 260;
 const FILTER_LINE_HEIGHT = 14;
 const FILTER_BLOCK_GAP = 4;
-const FILTER_SIZE = 8;
+const FILTER_SIZE = ptToPx(8);
 /** Default padding of a text element, left + right. */
 export const PAD = 4;
 
@@ -37,14 +37,13 @@ const CALC_METHOD_LINE =
   "If({CalculationMethod} == 'average_per_location', 'Average per Location', {CalculationMethod}))))";
 
 const BU_LINES: Array<{ name: string; text: string; size: number; bold: boolean }> = [
-  { name: "TxtHotel", text: "=[BU.HotelName]", size: 9, bold: true },
-  { name: "TxtCompany", text: "=[BU.CompanyName]", size: 8, bold: true },
-  { name: "TxtBranch", text: "=Concat('Branch No: ', [BU.BranchNo])", size: 8, bold: false },
+  { name: "TxtHotel", text: "=[BU.HotelName]", size: ptToPx(9), bold: true },
+  { name: "TxtCompany", text: "=[BU.CompanyName]", size: ptToPx(8), bold: true },
+  { name: "TxtBranch", text: "=Concat('Branch No: ', [BU.BranchNo])", size: ptToPx(8), bold: false },
 ];
 
 /** Rough text width in px: no font metrics here (DOM-free), so a per-character average. */
-export function estimateWidth(text: string, sizePt: number, bold: boolean): number {
-  const px = (sizePt * 96) / 72;
+export function estimateWidth(text: string, px: number, bold: boolean): number {
   let w = 0;
   for (let i = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
@@ -56,6 +55,14 @@ export function estimateWidth(text: string, sizePt: number, bold: boolean): numb
   return w;
 }
 
+/** A text that is one BU value (`=[BU.Name]`, from FastReport's `[ADMIN_Bu.Name]`). */
+const BU_VALUE = /^=\[BU\.\w+\]$/;
+/**
+ * Stands in for a BU value, unknown until print time: micro-report measures the real one, the copy
+ * takes a generous 40 characters (a long hotel or company name).
+ */
+const BU_VALUE_SAMPLE = new Array(41).join("n");
+
 /**
  * Where an element's text begins / ends horizontally (estimated); an expression can't be measured,
  * so its box stands in. Converted formulas live in `content` ("=…"), legacy ones in `expression`.
@@ -63,10 +70,12 @@ export function estimateWidth(text: string, sizePt: number, bold: boolean): numb
 export function textSpan(el: Obj): { start: number; end: number } {
   const x = el.x as number;
   const w = el.width as number;
-  const formula = el.expression || (typeof el.content === "string" && el.content.trim().charAt(0) === "=");
+  const content = typeof el.content === "string" ? el.content.trim() : "";
+  const buValue = !el.expression && BU_VALUE.test(content);
+  const formula = el.expression || (content.charAt(0) === "=" && !buValue);
   if (el.type !== "text" || formula || !el.content) return { start: x, end: x + w };
-  const size = el.font && el.font.size ? el.font.size : 10;
-  const lines = String(el.content).split("\n");
+  const size = el.font && el.font.size ? el.font.size : ptToPx(10);
+  const lines = buValue ? [BU_VALUE_SAMPLE] : String(el.content).split("\n");
   let tw = 0;
   for (let i = 0; i < lines.length; i++) tw = Math.max(tw, estimateWidth(lines[i], size, !!(el.font && el.font.bold)) + PAD);
   tw = Math.min(tw, w);
@@ -84,7 +93,7 @@ function pageHeaderBand(report: Report): Band {
   for (let i = 0; i < report.bands.length; i++) if (report.bands[i].type === "pageHeader") return report.bands[i];
   const band: Band = { id: "pageHeader", type: "pageHeader", height: 0, backgroundColor: "transparent", visible: true, elements: [] };
   let at = 0;
-  while (at < report.bands.length && report.bands[at].type === "reportHeader") at++;
+  while (at < report.bands.length && (report.bands[at].type === "title" || report.bands[at].type === "reportHeader")) at++;
   report.bands.splice(at, 0, band);
   return band;
 }

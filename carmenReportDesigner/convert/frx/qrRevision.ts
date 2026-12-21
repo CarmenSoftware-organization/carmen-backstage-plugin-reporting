@@ -10,6 +10,7 @@ import type { Band, Borders, Report } from "../../types";
 import { addPlainText, addQrCode } from "./elements";
 import { issue, type ConvCtx } from "./ctx";
 import { estimateWidth, PAD, textSpan } from "./printHeader";
+import { ptToPx } from "./style";
 
 type Obj = Record<string, any>;
 
@@ -21,7 +22,7 @@ const REV_NAME = "TxtRevision";
 const REV_COLOR = "#808080";
 const REV_GAP = 12;
 const REV_MIN_WIDTH = 110;
-const PRINT_ON = "=Concat('Print On ', Format(Today(), 'dd/MM/bbbb'))";
+const PRINT_ON = "=Concat('Print On ', Format(Today(), 'M/d/yyyy'))";
 /** Widest thing the Print-On formula prints, for measuring where its text ends. */
 const PRINT_ON_SAMPLE = "Print On 00/00/0000";
 
@@ -123,7 +124,7 @@ function freeQrSpot(m: BandInk, contentWidth: number, bandHeight: number): { x: 
 
 function placeQr(ctx: ConvCtx, report: Report, contentWidth: number): void {
   const candidates: Band[] = [];
-  const types = ["reportHeader", "pageHeader"];
+  const types = ["title", "reportHeader", "pageHeader"];
   for (let t = 0; t < types.length; t++) {
     for (let i = 0; i < report.bands.length; i++) {
       if (report.bands[i].type === types[t]) {
@@ -144,7 +145,7 @@ function placeQr(ctx: ConvCtx, report: Report, contentWidth: number): void {
 
 /** Where the Print-On text ends (estimated). */
 function printOnEnd(el: Obj): number {
-  const size = el.font && el.font.size ? el.font.size : 10;
+  const size = el.font && el.font.size ? el.font.size : ptToPx(10);
   const tw = Math.min(estimateWidth(PRINT_ON_SAMPLE, size, !!(el.font && el.font.bold)) + PAD, el.width);
   if (el.horizontalAlign === "center") return el.x + (el.width + tw) / 2;
   if (el.horizontalAlign === "right") return el.x + el.width;
@@ -178,7 +179,7 @@ function placeRevisions(ctx: ConvCtx, report: Report, contentWidth: number): voi
         issue(ctx, "info", "No room beside 'Print On' for the revision stamp", band.id, on.name);
         continue;
       }
-      const id = addPlainText(ctx, { name: REV_NAME, x, y: on.y, width: Math.floor((limit - x) * 100) / 100 - 0.01, height: on.height, text: "[" + REPORT_REVISION + "]", size: on.font && on.font.size ? on.font.size : 10, bold: false, align: "left" });
+      const id = addPlainText(ctx, { name: REV_NAME, x, y: on.y, width: Math.floor((limit - x) * 100) / 100 - 0.01, height: on.height, text: "[" + REPORT_REVISION + "]", size: on.font && on.font.size ? on.font.size : ptToPx(10), bold: false, align: "left", family: on.font && on.font.family ? on.font.family : undefined });
       (report.elements[id] as unknown as Obj).font.color = REV_COLOR;
       band.elements.push(id);
     }

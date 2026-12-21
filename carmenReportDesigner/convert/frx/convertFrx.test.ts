@@ -177,3 +177,75 @@ describe("FastReport bands", () => {
     expect(levelOf("[Sum_Net] == 0")).toEqual(["warning"]);
   });
 });
+
+/** A print form: title, page header, a data band, a summary with signature slots, a page footer. */
+function formFrx(): string {
+  return (
+    '<?xml version="1.0" encoding="utf-8"?><Report ScriptLanguage="CSharp"><Dictionary>' +
+    '<TableDataSource Name="DocHeader" ReferenceName="Report.DocHeader"><Column Name="No" DataType="System.String"/>' +
+    '<Column Name="Sig1Label" DataType="System.String"/><Column Name="Sig1Name" DataType="System.String"/><Column Name="Sig2Name" DataType="System.String"/>' +
+    '<Column Name="Made" DataType="System.DateTime"/></TableDataSource>' +
+    '<TableDataSource Name="DocDetail" ReferenceName="Report.DocDetail"><Column Name="Qty" DataType="System.Double"/></TableDataSource>' +
+    '</Dictionary><ReportPage Name="Page1" PaperWidth="210" PaperHeight="297">' +
+    '<ReportTitleBand Name="ReportTitle1" Width="718" Height="40"><TextObject Name="TitleText" Width="400" Height="20" Text="Inventory Adjustment"/></ReportTitleBand>' +
+    '<PageHeaderBand Name="PageHeader1" Width="718" Height="40"><TextObject Name="HeaderNo" Width="200" Height="18" Text="No: [DocHeader.No]" Font="Tahoma, 8pt, style=Bold"/>' +
+    '<TextObject Name="HeaderMade" Top="20" Width="200" Height="18" Text="[DocHeader.Made]" Format="Custom" Format.Format="dd/MM/yyyy"/></PageHeaderBand>' +
+    '<DataBand Name="Data1" Width="718" Height="18" DataSource="DocDetail"><TextObject Name="Qty" Width="100" Height="18" Text="[DocDetail.Qty]"/></DataBand>' +
+    '<ReportSummaryBand Name="Summary1" Width="718" Height="60">' +
+    '<TextObject Name="SigName1" Width="140" Height="20" Text="([DocHeader.Sig1Name])"/>' +
+    '<TextObject Name="SigLabel2" Left="150" Width="140" Height="20" Text="([DocHeader.Sig2Name])" VisibleExpression="[DocHeader.No] != &quot;&quot;"/>' +
+    '<LineObject Name="SigLine3" Left="300" Top="20" Width="140" Height="0"/>' +
+    "</ReportSummaryBand>" +
+    '<PageFooterBand Name="PageFooter1" Width="718" Height="20"><TextObject Name="PFDate" Width="300" Height="18" Text="Print On [Date]" Format="Date" Format.Format="d" Font="Tahoma, 7pt"/></PageFooterBand>' +
+    "</ReportPage></Report>"
+  );
+}
+
+describe("FastReport print forms", () => {
+  const form = (isForm: boolean) => {
+    const r = convertFrxCore(formFrx(), { name: "Form v2", form: isForm });
+    const el = (id: string) => r.report.elements[id] as unknown as Record<string, any>;
+    return { ...r, el, types: r.report.bands.map((b) => b.type) };
+  };
+
+  it("prints the report title once above the page header, as FastReport does", () => {
+    expect(form(true).types).toEqual(["title", "pageHeader", "data", "reportFooter", "pageFooter"]);
+  });
+
+  it("bakes the BU block into a list report but not into a print form", () => {
+    expect(form(false).el("txtHotel")).toBeDefined();
+    expect(form(true).el("txtHotel")).toBeUndefined();
+  });
+
+  it("sizes fonts in px from FastReport points, Arial 10pt when the object names none", () => {
+    const c = form(true);
+    expect(c.el("qty").font).toMatchObject({ family: "Liberation Sans", size: 13.33, bold: false });
+    expect(c.el("headerNo").font).toMatchObject({ family: "Sarabun", size: 10.67, bold: true });
+  });
+
+  it("hides a signature slot the document leaves without a caption or a name", () => {
+    const c = form(true);
+    expect(c.el("sigName1").expressions.visible).toBe("=Trim({DocHeader.Sig1Label}) != '' || Trim({DocHeader.Sig1Name}) != ''");
+    expect(c.el("sigLabel2").expressions.visible).toBe("=(({DocHeader.No} ?? '') != '') && (Trim({DocHeader.Sig2Name}) != '')");
+    // no source declares slot 3's columns: left as it is
+    expect(c.el("sigLine3").expressions).toBeUndefined();
+  });
+
+  it("lets the band of the signature slots shrink, so an unsigned form prints no blank last page", () => {
+    const c = form(true);
+    const byType = (t: string) => c.report.bands.filter((b) => b.type === t)[0];
+    expect(byType("reportFooter").canShrink).toBe(true);
+    expect(byType("data").canShrink).toBeUndefined();
+  });
+
+  it("prints the page footer at the foot of every page", () => {
+    const c = form(true);
+    expect(c.report.bands.filter((b) => b.type === "pageFooter")[0].printOnBottom).toBe(true);
+  });
+
+  it("prints dates as the en-US FastReport server does: Gregorian year, M/d/yyyy for d", () => {
+    const c = form(true);
+    expect(c.el("pFDate").content).toBe("=Concat('Print On ', Format(Today(), 'M/d/yyyy'))");
+    expect(c.el("headerMade").content).toBe("=Format({DocHeader.Made}, 'dd/MM/yyyy')");
+  });
+});

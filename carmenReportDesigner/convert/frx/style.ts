@@ -80,19 +80,43 @@ export function colorAttr(v: string | undefined, fallback: string, onUnknown: (r
   return c;
 }
 
+/** FastReport point size -> the designer's font size, which is in px (the PDF writer draws size × 0.75 pt). */
+export function ptToPx(pt: number): number {
+  return round2((pt * 96) / 72);
+}
+
+/**
+ * Windows families with a metric-compatible bundled font: same advance widths, so text breaks and
+ * clips where FastReport's does. Every other family (Tahoma, Leelawadee …) prints in Sarabun.
+ */
+const METRIC_FAMILIES: Record<string, string> = {
+  arial: "Liberation Sans",
+  helvetica: "Liberation Sans",
+  "times new roman": "Liberation Serif",
+  times: "Liberation Serif",
+  "courier new": "Liberation Mono",
+  courier: "Liberation Mono",
+};
+
 export interface FontInfo {
+  family: string;
+  /** px */
   size: number;
   bold: boolean;
   italic: boolean;
   underline: boolean;
 }
 
-/** `Tahoma, 8pt, style=Bold, Italic` -> size and style flags (the family is always Sarabun). */
+/** FastReport's font for an object with no Font attribute. */
+const DEFAULT_FONT = "Arial, 10pt";
+
+/** `Tahoma, 8pt, style=Bold, Italic` -> family, size in px and style flags. */
 export function parseFont(v: string | undefined): FontInfo {
-  const out: FontInfo = { size: 8, bold: false, italic: false, underline: false };
-  if (!v) return out;
-  const parts = v.split(",");
-  if (parts.length > 1) out.size = num(parts[1].trim().replace(/pt$/i, ""), 8);
+  const parts = (v || DEFAULT_FONT).split(",");
+  const key = parts[0].trim().toLowerCase();
+  const family = Object.prototype.hasOwnProperty.call(METRIC_FAMILIES, key) ? METRIC_FAMILIES[key] : "Sarabun";
+  const out: FontInfo = { family, size: ptToPx(10), bold: false, italic: false, underline: false };
+  if (parts.length > 1) out.size = ptToPx(num(parts[1].trim().replace(/pt$/i, ""), 10));
   for (let i = 2; i < parts.length; i++) {
     const tok = parts[i].trim().replace(/^style\s*=\s*/i, "").toLowerCase();
     if (tok === "bold") out.bold = true;

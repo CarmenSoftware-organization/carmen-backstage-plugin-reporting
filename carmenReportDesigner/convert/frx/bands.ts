@@ -17,7 +17,8 @@ interface GroupLevel {
 }
 
 export interface BandLists {
-  reportHeader: Band[];
+  /** ReportTitleBand: the engine's `title` band, printed once above the page header on page 1 (as FastReport does). */
+  title: Band[];
   pageHeader: Band[];
   /** Column/data headers, group headers, data, group footers in document order. */
   body: Band[];
@@ -91,7 +92,7 @@ function sortExpressions(ctx: ConvCtx, n: XNode, band: string): string[] {
 }
 
 export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): BandLists {
-  const lists: BandLists = { reportHeader: [], pageHeader: [], body: [], reportFooter: [], pageFooter: [] };
+  const lists: BandLists = { title: [], pageHeader: [], body: [], reportFooter: [], pageFooter: [] };
   const dataSourceId = ctx.mainSource;
   const groups: GroupLevel[] = [];
 
@@ -129,13 +130,14 @@ export function convertBands(ctx: ConvCtx, page: XNode, contentWidth: number): B
     if (n.tag !== "GroupHeaderBand") unconvertedChildBands(n);
     switch (n.tag) {
       case "ReportTitleBand":
-        lists.reportHeader.push(makeBand(ctx, n, "reportHeader", contentWidth, {}));
+        lists.title.push(makeBand(ctx, n, "title", contentWidth, {}));
         return;
       case "PageHeaderBand":
         lists.pageHeader.push(makeBand(ctx, n, "pageHeader", contentWidth, {}));
         return;
       case "PageFooterBand":
-        lists.pageFooter.push(makeBand(ctx, n, "pageFooter", contentWidth, {}));
+        // FastReport prints the page footer at the foot of every page, wherever the content ends
+        lists.pageFooter.push(makeBand(ctx, n, "pageFooter", contentWidth, { printOnBottom: true }));
         return;
       case "ReportSummaryBand":
         lists.reportFooter.push(makeBand(ctx, n, "reportFooter", contentWidth, {}));
