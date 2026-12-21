@@ -25,6 +25,19 @@ const REV_MIN_WIDTH = 110;
 const PRINT_ON = "=Concat('Print On ', Format(Today(), 'M/d/yyyy'))";
 /** Widest thing the Print-On formula prints, for measuring where its text ends. */
 const PRINT_ON_SAMPLE = "Print On 00/00/0000";
+/**
+ * micro-report stamps a FastReport print as "Print On [Date]   Rev. …": three spaces after the date, in the
+ * same text. The stamp here is its own element, so it goes where that text would put it: after the widest date,
+ * "12/21/2026" (all digits are one width in these fonts), plus three spaces.
+ */
+const REV_SPACES = 3;
+/** Regular-weight advance widths in em of PRINT_ON_SAMPLE and of a space, measured from public/report-designer/fonts. */
+const PRINT_ON_EM: Record<string, { text: number; space: number }> = {
+  "Sarabun": { text: 9.02, space: 0.243 },
+  "Liberation Sans": { text: 8.9507, space: 0.2778 },
+  "Liberation Serif": { text: 8.2227, space: 0.25 },
+  "Liberation Mono": { text: 11.4019, space: 0.6001 },
+};
 
 interface Rect {
   left: number;
@@ -143,6 +156,16 @@ function placeQr(ctx: ConvCtx, report: Report, contentWidth: number): void {
   issue(ctx, "info", "No free space at the top right of the header: the record QR code was not added");
 }
 
+/**
+ * Where the revision stamp starts when it shares the Print-On text's padding: the text's width plus three
+ * spaces, from the font's real widths. Undefined for a font or weight not in PRINT_ON_EM.
+ */
+function stampAfterText(el: Obj): number | undefined {
+  const m = el.font && !el.font.bold ? PRINT_ON_EM[el.font.family] : undefined;
+  if (!m || !el.font.size) return undefined;
+  return el.x + (m.text + REV_SPACES * m.space) * el.font.size;
+}
+
 /** Where the Print-On text ends (estimated). */
 function printOnEnd(el: Obj): number {
   const size = el.font && el.font.size ? el.font.size : ptToPx(10);
@@ -166,7 +189,9 @@ function placeRevisions(ctx: ConvCtx, report: Report, contentWidth: number): voi
       // the box; a box with a border or background is ink, and so is any other alignment: stamp goes past it.
       const left = on.horizontalAlign !== "right" && on.horizontalAlign !== "center";
       const visibleBox = bordersInk(on.borders, boxOf(on), []) || !isLightColor(on.backgroundColor) || (on.backgroundColor !== undefined && on.backgroundColor !== "" && on.backgroundColor !== "transparent");
-      const x = Math.ceil((left && !visibleBox ? printOnEnd(on) + REV_GAP : on.x + on.width + REV_GAP) * 100) / 100;
+      const inText = left && !visibleBox;
+      const after = inText ? stampAfterText(on) : undefined;
+      const x = Math.ceil((after !== undefined ? after : inText ? printOnEnd(on) + REV_GAP : on.x + on.width + REV_GAP) * 100) / 100;
       let limit = contentWidth;
       const ink = bandInk(report, band, [found[f]]).ink;
       for (let i = 0; i < ink.length; i++) {
@@ -180,7 +205,12 @@ function placeRevisions(ctx: ConvCtx, report: Report, contentWidth: number): voi
         continue;
       }
       const id = addPlainText(ctx, { name: REV_NAME, x, y: on.y, width: Math.floor((limit - x) * 100) / 100 - 0.01, height: on.height, text: "[" + REPORT_REVISION + "]", size: on.font && on.font.size ? on.font.size : ptToPx(10), bold: false, align: "left", family: on.font && on.font.family ? on.font.family : undefined });
-      (report.elements[id] as unknown as Obj).font.color = REV_COLOR;
+      const rev = report.elements[id] as unknown as Obj;
+      rev.font.color = REV_COLOR;
+      // Same padding and vertical alignment as the Print-On text (FastReport prints both in one text): one baseline,
+      // and the x above is where the stamp's text starts.
+      if (on.padding) rev.padding = { top: on.padding.top, right: on.padding.right, bottom: on.padding.bottom, left: on.padding.left };
+      if (on.verticalAlign) rev.verticalAlign = on.verticalAlign;
       band.elements.push(id);
     }
   }

@@ -196,7 +196,7 @@ function formFrx(): string {
     '<TextObject Name="SigLabel2" Left="150" Width="140" Height="20" Text="([DocHeader.Sig2Name])" VisibleExpression="[DocHeader.No] != &quot;&quot;"/>' +
     '<LineObject Name="SigLine3" Left="300" Top="20" Width="140" Height="0"/>' +
     "</ReportSummaryBand>" +
-    '<PageFooterBand Name="PageFooter1" Width="718" Height="20"><TextObject Name="PFDate" Width="300" Height="18" Text="Print On [Date]" Format="Date" Format.Format="d" Font="Tahoma, 7pt"/></PageFooterBand>' +
+    '<PageFooterBand Name="PageFooter1" Width="718" Height="20"><TextObject Name="PFDate" Width="300" Height="18" Text="Print On [Date]" Format="Date" Format.Format="d" VertAlign="Center" Font="Tahoma, 7pt"/></PageFooterBand>' +
     "</ReportPage></Report>"
   );
 }
@@ -247,5 +247,17 @@ describe("FastReport print forms", () => {
     const c = form(true);
     expect(c.el("pFDate").content).toBe("=Concat('Print On ', Format(Today(), 'M/d/yyyy'))");
     expect(c.el("headerMade").content).toBe("=Format({DocHeader.Made}, 'dd/MM/yyyy')");
+  });
+
+  it("puts the revision stamp three spaces after the widest Print On date, on the same baseline", () => {
+    const c = form(true);
+    const on = c.el("pFDate"), rev = c.el("txtRevision");
+    expect(on.font.family).toBe("Sarabun");
+    // Sarabun: "Print On 00/00/0000" is 9.02 em, a space 0.243 em (micro-report writes "Print On [Date]   Rev. …").
+    expect(rev.x).toBeCloseTo(on.x + (9.02 + 3 * 0.243) * on.font.size, 1);
+    expect(rev.padding).toEqual(on.padding);
+    expect(rev.verticalAlign).toBe("middle");
+    expect(rev.y).toBe(on.y);
+    expect(rev.font.size).toBe(on.font.size);
   });
 });
